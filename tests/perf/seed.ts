@@ -1,6 +1,8 @@
+import { query } from '../../src/db'
+
 // Seeds the test database with a fixed-size perf fixture (2000 products, 50k transactions,
-// 150k items). Uses batched createMany to stay under Postgres bind-parameter limits.
-export async function seedPerf(prisma: any) {
+// 150k items). Uses set-based INSERT ... SELECT statements so seeding is fast.
+export async function seedPerf() {
   const SUP = 20
   const LOC = 20
   const WRK = 20
@@ -8,57 +10,48 @@ export async function seedPerf(prisma: any) {
   const TX = 50000
   const ITEMS = 150000
 
-  await prisma.supplier.createMany({ data: Array.from({ length: SUP }, (_, i) => ({ name: `perf-sup-${i}` })) })
-  await prisma.location.createMany({ data: Array.from({ length: LOC }, (_, i) => ({ name: `perf-loc-${i}`, city: 'Voronezh' })) })
-  await prisma.worker.createMany({ data: Array.from({ length: WRK }, (_, i) => ({ fullName: `perf-worker-${i}` })) })
+  await query(
+    `INSERT INTO supplier (name)
+     SELECT 'perf-sup-' || g FROM generate_series(0, $1 - 1) g`,
+    [SUP],
+  )
+  await query(
+    `INSERT INTO location (name, city)
+     SELECT 'perf-loc-' || g, 'Voronezh' FROM generate_series(0, $1 - 1) g`,
+    [LOC],
+  )
+  await query(
+    `INSERT INTO worker ("fullName")
+     SELECT 'perf-worker-' || g FROM generate_series(0, $1 - 1) g`,
+    [WRK],
+  )
+  await query(
+    `INSERT INTO product (name, "nameNormalized", unit, quantity)
+     SELECT 'perf-prod-' || g, 'perf-prod-' || g, 'шт', g % 500 FROM generate_series(0, $1 - 1) g`,
+    [PROD],
+  )
 
-  const suppliers = await prisma.supplier.findMany({ select: { id: true } })
-  const locations = await prisma.location.findMany({ select: { id: true } })
-  const workers = await prisma.worker.findMany({ select: { id: true } })
+  // Half "in" (supplier set), half "out" (destination + worker set), dates spread over a year.
+  await query(
+    `INSERT INTO "transaction" (type, date, "supplierId", "destinationId", "workerId", note)
+     SELECT CASE WHEN g % 2 = 0 THEN 'in' ELSE 'out' END,
+            (now() AT TIME ZONE 'UTC') - ((g * 37) % 365) * interval '1 day',
+            CASE WHEN g % 2 = 0 THEN 1 + (g % $2) ELSE NULL END,
+            CASE WHEN g % 2 = 1 THEN 1 + ((g * 3) % $3) ELSE NULL END,
+            CASE WHEN g % 2 = 1 THEN 1 + ((g * 7) % $4) ELSE NULL END,
+            CASE WHEN g % 10 = 0 THEN 'perf note' ELSE NULL END
+       FROM generate_series(0, $1 - 1) g`,
+    [TX, SUP, LOC, WRK],
+  )
 
-  const productData = Array.from({ length: PROD }, (_, i) => ({
-    name: `perf-prod-${i}`,
-    nameNormalized: `perf-prod-${i}`,
-    unit: 'шт',
-    quantity: i % 500,
-  }))
-  for (let i = 0; i < productData.length; i += 1000) {
-    await prisma.product.createMany({ data: productData.slice(i, i + 1000) })
-  }
-  const products = await prisma.product.findMany({ select: { id: true, name: true } })
-
-  const now = Date.now()
-  const txData = Array.from({ length: TX }, (_, i) => {
-    const type = i % 2 === 0 ? 'in' : 'out'
-    return {
-      type,
-      date: new Date(now - Math.floor(Math.random() * 365) * 86400000),
-      supplierId: type === 'in' ? suppliers[i % SUP].id : null,
-      destinationId: type === 'out' ? locations[i % LOC].id : null,
-      workerId: type === 'out' ? workers[i % WRK].id : null,
-      note: i % 10 === 0 ? 'perf note' : null,
-    }
-  })
-  for (let i = 0; i < txData.length; i += 1000) {
-    await prisma.transaction.createMany({ data: txData.slice(i, i + 1000) })
-  }
-  const txRows = await prisma.transaction.findMany({ select: { id: true, type: true } })
-
-  const items = Array.from({ length: ITEMS }, () => {
-    const tx = txRows[Math.floor(Math.random() * txRows.length)]
-    const p = products[Math.floor(Math.random() * products.length)]
-    const mag = 1 + Math.floor(Math.random() * 50)
-    return {
-      transactionId: tx.id,
-      productId: p.id,
-      productName: p.name,
-      productSku: null,
-      delta: tx.type === 'out' ? -mag : mag,
-    }
-  })
-  for (let i = 0; i < items.length; i += 2000) {
-    await prisma.transactionItem.createMany({ data: items.slice(i, i + 2000) })
-  }
-
-  return { suppliers: SUP, locations: LOC, workers: WRK, products: PROD, transactions: TX, items: ITEMS }
+  // Deterministic pseudo-random spread across transactions and products (coprime multipliers).
+  await query(
+    `INSERT INTO "TransactionItem" ("transactionId", "productId", "productName", delta)
+     SELECT t.id, p.id, p.name,
+            CASE WHEN t.type = 'out' THEN -(1 + (g % 50)) ELSE (1 + (g % 50)) END
+       FROM generate_series(0, $3 - 1) g
+       JOIN "transaction" t ON t.id = 1 + ((g::bigint * 7919) % $1)
+       JOIN product p ON p.id = 1 + ((g::bigint * 104729) % $2)`,
+    [TX, PROD, ITEMS],
+  )
 }

@@ -4,68 +4,152 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Сотрудники</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles/ui-kit.css">
+  <link rel="stylesheet" href="styles/pages/workers.css">
+  <script src="js/ui.js" defer></script>
+  <script src="js/list-search.js" defer></script>
+  <script src="auth.js"></script>
+  <script src="js/access-guard.js"></script>
 </head>
-<body class="wk-base wk-p-4 md:wk-p-6">
-  <div class="wk-container">
-    
-    <header class="wk-page-header">
-      <div>
-        <h1 class="wk-page-title">Сотрудники</h1>
+<body class="wk-base">
+  <a class="wk-skip-link" href="#wkMain">Перейти к содержимому</a>
+  <div class="wk-app" id="wkApp">
+    <aside class="wk-sidebar" id="wkSidebar" aria-label="Основная навигация">
+      <a class="wk-brand" href="index.html" aria-label="Warehouse Keeper — на главную">
+        <span class="wk-brand-mark" aria-hidden="true">WK</span>
+        <span class="wk-brand-text">
+          <span class="wk-brand-name">Warehouse Keeper</span>
+          <span class="wk-brand-sub">Управление складом</span>
+        </span>
+      </a>
+      <nav class="wk-nav" aria-label="Разделы">
+        <span class="wk-nav-label">Разделы</span>
+        <a class="wk-nav-item" href="index.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-7h10v7"/><path d="M7 10h10"/></svg>
+          <span>Склад</span>
+        </a>
+        <a class="wk-nav-item" href="transactions.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h14"/><path d="m15 4 3 3-3 3"/><path d="M20 17H6"/><path d="m9 14-3 3 3 3"/></svg>
+          <span>Проводки</span>
+        </a>
+        <a class="wk-nav-item" href="reports.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+          <span>Отчёты</span>
+        </a>
+        <a class="wk-nav-item active" href="workers.html" aria-current="page">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Сотрудники</span>
+        </a>
+        <a class="wk-nav-item" href="suppliers.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h2v2H9zM13 9h2v2h-2zM9 13h2v2H9zM13 13h2v2h-2z"/></svg>
+          <span>Поставщики</span>
+        </a>
+        <a class="wk-nav-item" href="destinations.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span>Объекты</span>
+        </a>
+        <a class="wk-nav-item" href="tools.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>Инструменты</span>
+        </a>
+      </nav>
+      <div class="wk-sidebar-footer">
+        <span class="wk-status-dot" aria-hidden="true"></span>
+        <div>
+          <strong>Локальный контур</strong>
+          Данные организации хранятся на сервере предприятия
+        </div>
       </div>
-      <button id="logoutBtn" class="wk-btn wk-btn-outline wk-flex wk-items-center wk-gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-        </svg>
-        Выйти
-      </button>
-    </header>
+    </aside>
+    <div class="wk-sidebar-scrim" data-wk-nav-close aria-hidden="true"></div>
 
-    <div class="wk-card wk-mb-4">
-      <div class="wk-flex wk-flex-col flex-wrap wk-gap-4">
-        <nav class="wk-nav">
-          <a class="wk-nav-item" href="index">Склад</a>
-          <a class="wk-nav-item" href="transactions">Проводки</a>
-          <a class="wk-nav-item" href="reports">Отчёты</a>
-          <a class="wk-nav-item active" href="workers">Сотрудники</a>
-          <a class="wk-nav-item" href="suppliers">Поставщики</a>
-          <a class="wk-nav-item" href="destinations">Объекты</a>
-          <a class="wk-nav-item" href="tools">Инструменты</a>
-        </nav>
-        
-        <button id="addBtn" class="wk-btn wk-btn-primary">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-          </svg>
-          Добавить сотрудника
-        </button>
-      </div>
+    <div class="wk-workspace">
+      <header class="wk-topbar">
+        <div class="wk-topbar-left">
+          <button type="button" class="wk-menu-btn" data-wk-nav-toggle aria-controls="wkSidebar" aria-expanded="false" aria-label="Открыть меню">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+          <div class="wk-topbar-title">
+            <span class="wk-topbar-eyebrow">Warehouse Keeper</span>
+            <h1 class="wk-page-title">Сотрудники</h1>
+          </div>
+        </div>
+        <div class="wk-topbar-actions">
+          <button id="logoutBtn" class="wk-btn wk-btn-outline" type="button" aria-label="Выйти">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1"/></svg>
+            <span class="wk-logout-label">Выйти</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="wk-main" id="wkMain">
+        <section class="wk-card wk-toolbar" aria-label="Действия" data-reveal>
+          <div class="wk-toolbar-lead">
+            <span class="wk-overline">Штат склада</span>
+            <p class="wk-toolbar-text">Сотрудники и закреплённый за ними инструмент</p>
+          </div>
+          <div class="wk-toolbar-group">
+            <button id="addBtn" class="wk-btn wk-btn-primary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+              Добавить сотрудника
+            </button>
+          </div>
+        </section>
+
+        <section class="wk-card wk-search-bar" aria-label="Поиск сотрудников" data-reveal>
+          <div class="wk-search-field">
+            <label class="wk-toolbar-label" for="workerSearch">Поиск</label>
+            <div class="wk-search-control">
+              <svg class="wk-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="workerSearch" class="wk-form-input wk-search-input" type="search" placeholder="ФИО, телефон, должность или инструмент" autocomplete="off" aria-describedby="workerSearchCount">
+            </div>
+          </div>
+          <div class="wk-search-meta">
+            <p class="wk-search-count" id="workerSearchCount" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <div id="workersGrid" class="wk-grid wk-grid-cols-1 wk-grid-cols-sm-2 wk-grid-cols-md-3 wk-grid-cols-lg-4">
+        </div>
+
+        <div id="emptyState" class="wk-card empty-state hidden">
+          <div class="empty-state__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3 class="empty-state__title">Нет сотрудников</h3>
+          <p class="empty-state__text">Добавьте первого сотрудника, нажав на кнопку выше</p>
+          <button id="addFirstBtn" class="wk-btn wk-btn-primary" type="button">Добавить сотрудника</button>
+        </div>
+      </main>
     </div>
-
-    <div id="workersGrid" class="wk-grid wk-grid-cols-1 wk-grid-cols-sm-2 wk-grid-cols-md-3 wk-grid-cols-lg-4 wk-gap-4">
-    </div>
-
-    <div id="emptyState" class="wk-card empty-state hidden">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-      </svg>
-      <h3 class="text-lg font-medium text-gray-700 mb-2">Нет сотрудников</h3>
-      <p class="text-gray-500 mb-4">Добавьте первого сотрудника, нажав на кнопку выше</p>
-      <button id="addFirstBtn" class="wk-btn wk-btn-primary">Добавить сотрудника</button>
-    </div>
-
-    <div id="modalRoot"></div>
   </div>
 
-  <script src="auth.js"></script>
+  <div id="modalRoot"></div>
+  <div id="notificationContainer" class="wk-toast-region" aria-live="polite"></div>
+
   <script>
     let workers = [];
+    let searchCtl = null;
+    let loadSeq = 0;
 
     document.addEventListener('DOMContentLoaded', () => {
+      initSearch();
       setupEventListeners();
       load();
     });
+
+    function initSearch() {
+      if (!(window.wkUI && window.wkUI.createListSearch)) return;
+      searchCtl = wkUI.createListSearch({
+        input: 'workerSearch',
+        count: 'workerSearchCount',
+        emptyAfter: 'workersGrid',
+        results: 'workersGrid',
+        delay: 300,
+        onSearch: () => { load(); }
+      });
+    }
 
     function setupEventListeners() {
       document.getElementById('addBtn').addEventListener('click', openAddModal);
@@ -73,11 +157,18 @@
       document.getElementById('logoutBtn').addEventListener('click', logout);
     }
 
-    async function fetchWorkers() {
+    async function fetchWorkers(query) {
       try {
-        const response = await authFetch('/api/workers');
+        const params = new URLSearchParams();
+        if (query) {
+          params.set('showDeleted', 'true');
+          params.set('search', query);
+        }
+        const url = '/api/workers' + (params.toString() ? '?' + params.toString() : '');
+        const response = await authFetch(url);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return await response.json();
+        const data = await response.json();
+        return Array.isArray(data) ? data : (data && data.items) || [];
       } catch (error) {
         console.error('Ошибка загрузки:', error);
         showError('Не удалось загрузить список сотрудников');
@@ -86,120 +177,152 @@
     }
 
     function showError(message) {
+      if (window.wkUI && wkUI.toast) {
+        wkUI.toast(message, 'error');
+        return;
+      }
       let errorEl = document.getElementById('errorNotification');
       if (!errorEl) {
         errorEl = document.createElement('div');
         errorEl.id = 'errorNotification';
-        errorEl.className = 'fixed top-4 right-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded shadow-lg z-50';
-        errorEl.style.maxWidth = '320px';
+        errorEl.className = 'wk-alert wk-alert-error';
         document.body.appendChild(errorEl);
       }
-      
       errorEl.innerHTML = `
-        <div class="flex justify-between items-start">
-          <div class="flex-1">
-            <strong class="font-bold">Ошибка! </strong>
+        <div class="wk-flex wk-justify-between wk-items-start">
+          <div class="wk-flex-1">
+            <strong class="wk-font-bold">Ошибка! </strong>
             <span>${escapeHtml(message)}</span>
           </div>
-          <button type="button" class="ml-4 text-red-700 hover:text-red-900 delete-supplier-btn">
-            <span class="text-xl">&times;</span>
-          </button>
+          <button type="button" class="wk-icon-btn wk-icon-btn--danger" onclick="this.closest('.wk-alert').remove()" aria-label="Закрыть">&times;</button>
         </div>
       `;
-      
       setTimeout(() => { if (errorEl && errorEl.parentNode) errorEl.remove(); }, 5000);
     }
 
-    function renderWorkers(workersList) {
-      const grid = document.getElementById('workersGrid');
-      const emptyState = document.getElementById('emptyState');
-      
-      const activeWorkers = workersList.filter(w => !w.deleted);
-      
-      if (activeWorkers.length === 0) {
-        grid.classList.add('hidden');
-        emptyState.classList.remove('hidden');
+    function showSuccess(message) {
+      if (window.wkUI && wkUI.toast) {
+        wkUI.toast(message, 'success');
         return;
       }
-      
+      const container = document.getElementById('notificationContainer');
+      if (!container) return;
+      const notification = document.createElement('div');
+      notification.className = 'wk-alert wk-alert-success';
+      notification.textContent = message;
+      container.appendChild(notification);
+      setTimeout(() => { if (notification && notification.parentNode) notification.remove(); }, 5000);
+    }
+
+    function renderWorkers(workersList, query) {
+      const grid = document.getElementById('workersGrid');
+      const emptyState = document.getElementById('emptyState');
+
+      // Without a query only active workers are listed; while searching, soft-deleted
+      // matches are shown too (flagged «Удалён») because their history is still relevant.
+      const activeWorkers = query ? (workersList || []) : (workersList || []).filter(w => !w.deleted);
+
+      if (activeWorkers.length === 0) {
+        grid.innerHTML = '';
+        if (searchCtl) searchCtl.showResult(0, query);
+        else grid.classList.add('hidden');
+        emptyState.classList.toggle('hidden', !!query);
+        return;
+      }
+
       grid.classList.remove('hidden');
       emptyState.classList.add('hidden');
+      if (searchCtl) searchCtl.showResult(activeWorkers.length, query);
       grid.innerHTML = '';
-      
+
       activeWorkers.forEach(worker => {
-        // Filter only active assignments (not returned)
-        const activeAssignments = (worker.assignments || []).filter(a => !a.returnedAt && a.tool && !a.tool.deleted);
-        
-        const card = document.createElement('div');
-        card.className = 'wk-card worker-card flex flex-col gap-2';
+        const isDeleted = !!worker.deleted;
+        const activeAssignments = (worker.assignments || []).filter(a => !a.returnedAt && a.tool);
+
+        const card = document.createElement('article');
+        card.className = 'wk-card worker-card card-fade-in' + (isDeleted ? ' worker-card--deleted' : '');
         card.innerHTML = `
-          <div class="worker-card__header text-xl font-semibold">
-            <h3 class="worker-card__name">${escapeHtml(worker.fullName)}</h3>
-            <div class="wk-flex wk-items-center gap-2 mt-2 mb-2">
-              <span class="wk-badge wk-badge-primary">#${worker.id}</span>
-              <button class="text-gray-400 hover:text-blue-500 transition-colors edit-worker" 
+          <div class="worker-card__head">
+            <div class="worker-card__identity">
+              <span class="worker-card__avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <div>
+                <h3 class="worker-card__name">${escapeHtml(worker.fullName)}</h3>
+                <span class="wk-badge wk-badge-primary">#${worker.id}</span>
+                ${isDeleted ? '<span class="wk-badge wk-badge-danger">Удалён</span>' : ''}
+              </div>
+            </div>
+            ${isDeleted ? '' : `
+            <div class="worker-card__actions">
+              <button type="button" class="wk-icon-btn edit-worker"
                       data-id="${worker.id}" aria-label="Редактировать сотрудника" title="Редактировать">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-              </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
               </button>
-              <button class="text-gray-400 hover:text-red-500 transition-colors delete-worker" 
+              <button type="button" class="wk-icon-btn wk-icon-btn--danger delete-worker"
                       data-id="${worker.id}" aria-label="Удалить сотрудника" title="Удалить">
-                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                 </svg>
-               </button>
-            </div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>`}
           </div>
-          
-          <div class="worker-card__meta">
-            <div>
-              <span class="wk-text-muted">Телефон:</span> 
-              ${worker.phone ? escapeHtml(worker.phone) : '—'}
+
+          <dl class="worker-card__meta">
+            <div class="worker-card__meta-row">
+              <dt>Телефон</dt>
+              <dd>${worker.phone ? escapeHtml(worker.phone) : '—'}</dd>
             </div>
-            <div>
-              <span class="wk-text-muted">Должность:</span> 
-              ${worker.position ? escapeHtml(worker.position) : '—'}
+            <div class="worker-card__meta-row">
+              <dt>Должность</dt>
+              <dd>${worker.position ? escapeHtml(worker.position) : '—'}</dd>
             </div>
-          </div>
-          
+          </dl>
+
           <div class="worker-card__tools">
-            <div class="wk-font-semibold wk-text-sm wk-mb-2">Инструменты (${activeAssignments.length}):</div>
+            <div class="worker-card__tools-title">Инструменты <span class="wk-count">${activeAssignments.length}</span></div>
             ${activeAssignments.length > 0 ? `
-              <ul class="wk-space-y-1 flex flex-col gap-2">
-                ${activeAssignments.map(assignment => `
-                  <li class="wk-flex wk-items-center wk-justify-between wk-gap-2 wk-text-sm wk-p-2 wk-bg-gray-50 wk-rounded">
-                    <span class="text-base">
-                      ${escapeHtml(assignment.tool.name)}
-                      ${assignment.quantity > 1 ? ` <span class="text-gray-500">(${assignment.quantity})</span>` : ''}
+              <ul class="worker-card__tool-list">
+                ${activeAssignments.map(assignment => {
+                  const toolDeleted = !!assignment.tool.deleted;
+                  const canReturn = !isDeleted && !toolDeleted;
+                  return `
+                  <li class="worker-card__tool">
+                    <span class="worker-card__tool-name">
+                      ${escapeHtml(assignment.tool.name)}${toolDeleted ? ' <span class="wk-badge wk-badge-neutral">удалён</span>' : ''}${assignment.quantity > 1 ? ` <span class="wk-text-muted">× ${assignment.quantity}</span>` : ''}
                     </span>
-                    <button class="wk-btn wk-btn-danger wk-btn-xs unassign-tool-btn p-2" 
-                            data-worker="${worker.id}" 
+                    ${canReturn ? `
+                    <button type="button" class="wk-btn wk-btn-danger wk-btn-xs unassign-tool-btn"
+                            data-worker="${worker.id}"
                             data-tool="${assignment.tool.id}"
-                            data-tool-name="${escapeHtml(assignment.tool.name)}">
+                            data-tool-name="${escapeHtml(assignment.tool.name)}"
+                            aria-label="Вернуть инструмент ${escapeHtml(assignment.tool.name)}" title="Вернуть инструмент">
                       ✕
-                    </button>
-                  </li>
-                `).join('')}
+                    </button>` : ''}
+                  </li>`;
+                }).join('')}
               </ul>
-            ` : '<div class="wk-text-sm wk-text-gray-400">Не назначено</div>'}
+            ` : '<div class="worker-card__no-tools">Не назначено</div>'}
           </div>
-          
-          <div class="worker-card__actions">
-            <button class="wk-btn wk-btn-primary wk-btn-sm assign-btn pt-2 pb-2 pl-1 pr-1" data-worker="${worker.id}">
-              + Выдать инструмент
-            </button>
+
+          <div class="worker-card__footer">
+            <a class="wk-btn wk-btn-secondary wk-btn-sm" href="reports.html?entityType=worker&amp;entityId=${worker.id}">Отчёт по сотруднику</a>
+            ${isDeleted ? '<span class="wk-badge wk-badge-neutral worker-card__archive">В архиве</span>' : `<button type="button" class="wk-btn wk-btn-primary wk-btn-sm assign-btn" data-worker="${worker.id}">+ Выдать инструмент</button>`}
           </div>
         `;
-        
-        const editBtn = card.querySelector('.edit-worker');
-        const delBtn = card.querySelector('.delete-worker');
-        if (editBtn) editBtn.addEventListener('click', () => openEditWorkerModal(worker));
-        if (delBtn) delBtn.addEventListener('click', () => openDeleteModal(worker));
-        
-        const assignBtn = card.querySelector('.assign-btn');
-        if (assignBtn) assignBtn.addEventListener('click', () => openAssignModal(worker));
-        
+
+        if (!isDeleted) {
+          const editBtn = card.querySelector('.edit-worker');
+          const delBtn = card.querySelector('.delete-worker');
+          if (editBtn) editBtn.addEventListener('click', () => openEditWorkerModal(worker));
+          if (delBtn) delBtn.addEventListener('click', () => openDeleteModal(worker));
+
+          const assignBtn = card.querySelector('.assign-btn');
+          if (assignBtn) assignBtn.addEventListener('click', () => openAssignModal(worker));
+        }
+
         card.querySelectorAll('.unassign-tool-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const wid = Number(btn.getAttribute('data-worker'));
@@ -215,7 +338,7 @@
 
     async function openAssignModal(worker) {
       const modalRoot = document.getElementById('modalRoot');
-      
+
       const allTools = await authFetch('/api/tools').then(r => r.json());
       // Filter: not deleted and has available quantity
       const available = (allTools || []).filter(t => !t.deleted && t.availableQuantity > 0);
@@ -225,22 +348,22 @@
           <div class="modal-card">
             <h3 class="wk-card-title wk-mb-4">Выдать инструмент</h3>
             <p class="wk-text-muted wk-mb-4">Выберите инструмент для сотрудника: <strong>${escapeHtml(worker.fullName)}</strong></p>
-            
+
             <form id="assignForm" onsubmit="return false">
               <div class="wk-form-group">
-                <label class="wk-form-label">Инструмент</label>
-                <select class="wk-form-input" name="toolId" required>
+                <label class="wk-form-label" for="assignToolSelect">Инструмент</label>
+                <select class="wk-form-select" id="assignToolSelect" name="toolId" required>
                   <option value="">-- Выберите инструмент --</option>
                   ${available.map(t => `<option value="${t.id}">${escapeHtml(t.name)} (${t.availableQuantity} доступно)</option>`).join('')}
                 </select>
               </div>
-              
+
               <div class="wk-form-group">
-                <label class="wk-form-label">Количество</label>
-                <input type="number" class="wk-form-input" name="quantity" min="1" value="1" required>
+                <label class="wk-form-label" for="assignQuantity">Количество</label>
+                <input type="number" class="wk-form-input" id="assignQuantity" name="quantity" min="1" value="1" required>
               </div>
-              
-              <div class="wk-flex wk-gap-2 wk-justify-between">
+
+              <div class="wk-form-actions">
                 <button type="button" id="cancelAssign" class="wk-btn wk-btn-secondary">Отмена</button>
                 <button type="submit" class="wk-btn wk-btn-primary">Выдать</button>
               </div>
@@ -248,37 +371,37 @@
           </div>
         </div>
       `;
-      
+
       document.getElementById('cancelAssign').addEventListener('click', () => modalRoot.innerHTML = '');
-      
+
       document.getElementById('assignForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const form = e.target;
         const toolId = Number(form.toolId.value);
         const quantity = Number(form.quantity.value);
-        
+
         if (!toolId) {
           showError('Выберите инструмент');
           return;
         }
-        
+
         if (!quantity || quantity < 1) {
           showError('Укажите корректное количество');
           return;
         }
-        
+
         try {
-          const resp = await authFetch(`/api/workers/${worker.id}/assignTool/${toolId}`, { 
+          const resp = await authFetch(`/api/workers/${worker.id}/assignTool/${toolId}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ quantity })
           });
-          
+
           if (!resp.ok) {
             const j = await resp.json().catch(() => ({}));
             throw new Error(j.error || 'Ошибка сервера');
           }
-          
+
           modalRoot.innerHTML = '';
           await load();
         } catch (err) {
@@ -289,12 +412,12 @@
 
     function openUnassignModal(workerId, toolId, workerName, toolName) {
       const modalRoot = document.getElementById('modalRoot');
-      
+
       // Find the assignment to get current quantity
       const worker = workers.find(w => w.id === workerId);
       const assignment = worker?.assignments?.find(a => a.tool.id === toolId && !a.returnedAt);
       const currentQuantity = assignment?.quantity || 1;
-      
+
       modalRoot.innerHTML = `
         <div class="modal">
           <div class="modal-card">
@@ -302,15 +425,15 @@
             <p class="wk-text-muted wk-mb-4">
               Сотрудник <strong>${escapeHtml(workerName)}</strong> возвращает инструмент <strong>${escapeHtml(toolName)}</strong>
             </p>
-            
+
             <form id="unassignForm" onsubmit="return false">
               <div class="wk-form-group">
-                <label class="wk-form-label">Количество</label>
-                <input type="number" class="wk-form-input" name="quantity" min="1" max="${currentQuantity}" value="${currentQuantity}" required>
-                <small class="text-gray-500">Выдано: ${currentQuantity}</small>
+                <label class="wk-form-label" for="unassignQuantity">Количество</label>
+                <input type="number" class="wk-form-input" id="unassignQuantity" name="quantity" min="1" max="${currentQuantity}" value="${currentQuantity}" required>
+                <small class="wk-form-help">Выдано: ${currentQuantity}</small>
               </div>
-              
-              <div class="wk-flex wk-gap-2 wk-justify-between">
+
+              <div class="wk-form-actions">
                 <button type="button" id="cancelUnassign" class="wk-btn wk-btn-secondary">Отмена</button>
                 <button type="submit" class="wk-btn wk-btn-danger">Забрать</button>
               </div>
@@ -318,7 +441,7 @@
           </div>
         </div>
       `;
-      
+
       document.getElementById('cancelUnassign').addEventListener('click', () => modalRoot.innerHTML = '');
       document.getElementById('unassignForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -332,17 +455,17 @@
     async function unassignTool(workerId, toolId, quantity = null) {
       try {
         const payload = quantity ? { quantity } : {};
-        const resp = await authFetch(`/api/workers/${workerId}/unassignTool/${toolId}`, { 
+        const resp = await authFetch(`/api/workers/${workerId}/unassignTool/${toolId}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        
+
         if (!resp.ok) {
           const j = await resp.json().catch(() => ({}));
           throw new Error(j.error || 'Ошибка сервера');
         }
-        
+
         await load();
       } catch (err) {
         showError('Ошибка при возврате инструмента: ' + (err.message || err));
@@ -351,24 +474,29 @@
 
     function openDeleteModal(worker) {
       const modalRoot = document.getElementById('modalRoot');
-      
+      // Tools still issued to the worker are returned to the warehouse automatically.
+      const activeTools = (worker.assignments || []).filter(a => !a.returnedAt && a.tool);
+      const toolsNote = activeTools.length > 0
+        ? `<br><br>Закреплённый инструмент (${activeTools.map(a => `${escapeHtml(a.tool.name)}${a.quantity > 1 ? ` × ${a.quantity}` : ''}`).join(', ')}) автоматически вернётся на склад.`
+        : '';
+
       modalRoot.innerHTML = `
         <div class="modal">
           <div class="modal-card">
             <h3 class="wk-card-title wk-mb-4">Удалить сотрудника?</h3>
             <p class="wk-text-muted wk-mb-4">
-              Вы уверены, что хотите удалить сотрудника <strong>${escapeHtml(worker.fullName)}</strong>? 
-              Сотрудник будет помечен как удаленный. История проводок сохранится.
+              Вы уверены, что хотите удалить сотрудника <strong>${escapeHtml(worker.fullName)}</strong>?
+              Сотрудник будет помечен как удаленный. История проводок сохранится.${toolsNote}
             </p>
-            
-            <div class="wk-flex wk-gap-2 wk-justify-between">
+
+            <div class="wk-form-actions">
               <button type="button" id="cancelDeleteBtn" class="wk-btn wk-btn-secondary">Отмена</button>
               <button type="button" id="confirmDeleteBtn" class="wk-btn wk-btn-danger">Удалить</button>
             </div>
           </div>
         </div>
       `;
-      
+
       document.getElementById('confirmDeleteBtn').addEventListener('click', () => deleteWorker(worker.id));
       document.getElementById('cancelDeleteBtn').addEventListener('click', () => { modalRoot.innerHTML = ''; });
     }
@@ -376,14 +504,19 @@
     async function deleteWorker(id) {
       try {
         const response = await authFetch(`/api/workers/${id}`, { method: 'DELETE' });
-        
+
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));
           throw new Error(errorData.error || `Ошибка: ${response.status}`);
         }
-        
+        const result = await response.json().catch(() => ({}));
+
         document.getElementById('modalRoot').innerHTML = '';
         await load();
+        const returned = Number(result.returnedQuantity) || 0;
+        showSuccess(returned > 0
+          ? `Сотрудник удалён. Инструмент возвращён на склад: ${returned} шт.`
+          : 'Сотрудник удалён');
       } catch (error) {
         console.error('Ошибка:', error);
         showError('Ошибка при удалении: ' + error.message);
@@ -392,31 +525,31 @@
 
     function openAddModal() {
       const modalRoot = document.getElementById('modalRoot');
-      
+
       modalRoot.innerHTML = `
         <div class="modal">
           <div class="modal-card">
             <h3 class="wk-card-title wk-mb-4">Добавить сотрудника</h3>
-            
+
             <form id="addWorkerForm" onsubmit="return false">
               <div class="wk-form-group">
-                <label class="wk-form-label">ФИО *</label>
-                <input class="wk-form-input" name="fullName" required placeholder="Иванов Иван Иванович">
+                <label class="wk-form-label" for="addWorkerFullName">ФИО *</label>
+                <input class="wk-form-input" id="addWorkerFullName" name="fullName" required placeholder="Иванов Иван Иванович">
               </div>
-              
+
               <div class="wk-form-group">
-                <label class="wk-form-label">Телефон</label>
-                <input class="wk-form-input" name="phone" placeholder="+7-900-000-00-00">
+                <label class="wk-form-label" for="addWorkerPhone">Телефон</label>
+                <input class="wk-form-input" id="addWorkerPhone" name="phone" placeholder="+7-900-000-00-00">
               </div>
-              
+
               <div class="wk-form-group">
-                <label class="wk-form-label">Должность</label>
-                <input class="wk-form-input" name="position" placeholder="Электрик">
+                <label class="wk-form-label" for="addWorkerPosition">Должность</label>
+                <input class="wk-form-input" id="addWorkerPosition" name="position" placeholder="Электрик">
               </div>
-              
-              <div id="addError" class="wk-alert wk-alert-error hidden"></div>
-              
-              <div class="wk-flex wk-gap-2 wk-justify-between">
+
+              <div id="addError" class="wk-alert wk-alert-error hidden" role="alert"></div>
+
+              <div class="wk-form-actions">
                 <button type="button" id="cancelAddBtn" class="wk-btn wk-btn-secondary">Отмена</button>
                 <button type="submit" class="wk-btn wk-btn-primary">Сохранить</button>
               </div>
@@ -424,7 +557,7 @@
           </div>
         </div>
       `;
-      
+
       document.getElementById('addWorkerForm').addEventListener('submit', handleAddWorker);
       document.getElementById('cancelAddBtn').addEventListener('click', () => { modalRoot.innerHTML = ''; });
     }
@@ -437,18 +570,18 @@
             <h3 class="wk-card-title wk-mb-4">Редактировать сотрудника</h3>
             <form id="editWorkerForm" onsubmit="return false">
               <div class="wk-form-group">
-                <label class="wk-form-label">ФИО *</label>
-                <input class="wk-form-input" name="fullName" required value="${escapeHtml(worker.fullName)}">
+                <label class="wk-form-label" for="editWorkerFullName">ФИО *</label>
+                <input class="wk-form-input" id="editWorkerFullName" name="fullName" required value="${escapeHtml(worker.fullName)}">
               </div>
               <div class="wk-form-group">
-                <label class="wk-form-label">Телефон</label>
-                <input class="wk-form-input" name="phone" value="${worker.phone ? escapeHtml(worker.phone) : ''}">
+                <label class="wk-form-label" for="editWorkerPhone">Телефон</label>
+                <input class="wk-form-input" id="editWorkerPhone" name="phone" value="${worker.phone ? escapeHtml(worker.phone) : ''}">
               </div>
               <div class="wk-form-group">
-                <label class="wk-form-label">Должность</label>
-                <input class="wk-form-input" name="position" value="${worker.position ? escapeHtml(worker.position) : ''}">
+                <label class="wk-form-label" for="editWorkerPosition">Должность</label>
+                <input class="wk-form-input" id="editWorkerPosition" name="position" value="${worker.position ? escapeHtml(worker.position) : ''}">
               </div>
-              <div class="wk-flex wk-gap-2 wk-justify-between">
+              <div class="wk-form-actions">
                 <button type="button" id="cancelEditWorker" class="wk-btn wk-btn-secondary">Отмена</button>
                 <button type="submit" class="wk-btn wk-btn-primary">Сохранить</button>
               </div>
@@ -485,25 +618,25 @@
 
     async function handleAddWorker(e) {
       e.preventDefault();
-      
+
       const form = e.target;
       const formData = new FormData(form);
       const errorEl = document.getElementById('addError');
-      
+
       const payload = {
         fullName: formData.get('fullName').trim(),
         phone: formData.get('phone').trim() || null,
         position: formData.get('position').trim() || null
       };
-      
+
       if (!payload.fullName) {
         errorEl.textContent = 'Поле "ФИО" обязательно';
         errorEl.classList.remove('hidden');
         return;
       }
-      
+
       errorEl.classList.add('hidden');
-      
+
       try {
         const response = await authFetch('/api/workers', {
           method: 'POST',
@@ -526,8 +659,12 @@
     }
 
     async function load() {
-      workers = await fetchWorkers();
-      renderWorkers(workers);
+      const seq = ++loadSeq;
+      const query = searchCtl ? searchCtl.getQuery() : '';
+      const list = await fetchWorkers(query);
+      if (seq !== loadSeq) return;
+      workers = Array.isArray(list) ? list : [];
+      renderWorkers(workers, query);
     }
 
     function escapeHtml(text) {

@@ -4,303 +4,513 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Отчёты</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles/ui-kit.css">
   <link rel="stylesheet" href="styles/pages/reports.css">
+  <script src="js/vendor/chart.umd.min.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="auth.js"></script>
+  <script src="js/access-guard.js"></script>
 </head>
-<body class="wk-base wk-p-4 md:wk-p-6">
-  <div class="wk-container">
-    
-    <header class="wk-page-header">
-      <div class="wk-flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-        <h1 class="wk-page-title">Отчёты</h1>
+<body class="wk-base">
+  <a class="wk-skip-link" href="#wkMain">Перейти к содержимому</a>
+  <div class="wk-app" id="wkApp">
+    <aside class="wk-sidebar" id="wkSidebar" aria-label="Основная навигация">
+      <a class="wk-brand" href="index.html" aria-label="Warehouse Keeper — на главную">
+        <span class="wk-brand-mark" aria-hidden="true">WK</span>
+        <span class="wk-brand-text">
+          <span class="wk-brand-name">Warehouse Keeper</span>
+          <span class="wk-brand-sub">Управление складом</span>
+        </span>
+      </a>
+      <nav class="wk-nav" aria-label="Разделы">
+        <span class="wk-nav-label">Разделы</span>
+        <a class="wk-nav-item" href="index.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-7h10v7"/><path d="M7 10h10"/></svg>
+          <span>Склад</span>
+        </a>
+        <a class="wk-nav-item" href="transactions.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h14"/><path d="m15 4 3 3-3 3"/><path d="M20 17H6"/><path d="m9 14-3 3 3 3"/></svg>
+          <span>Проводки</span>
+        </a>
+        <a class="wk-nav-item active" href="reports.html" aria-current="page">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+          <span>Отчёты</span>
+        </a>
+        <a class="wk-nav-item" href="workers.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Сотрудники</span>
+        </a>
+        <a class="wk-nav-item" href="suppliers.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h2v2H9zM13 9h2v2h-2zM9 13h2v2H9zM13 13h2v2h-2z"/></svg>
+          <span>Поставщики</span>
+        </a>
+        <a class="wk-nav-item" href="destinations.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span>Объекты</span>
+        </a>
+        <a class="wk-nav-item" href="tools.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>Инструменты</span>
+        </a>
+      </nav>
+      <div class="wk-sidebar-footer">
+        <span class="wk-status-dot" aria-hidden="true"></span>
+        <div>
+          <strong>Локальный контур</strong>
+          Данные организации хранятся на сервере предприятия
+        </div>
       </div>
-      <button id="logoutBtn" class="wk-btn wk-btn-outline wk-flex wk-items-center wk-gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-        </svg>
-        Выйти
-      </button>
-    </header>
+    </aside>
+    <div class="wk-sidebar-scrim" data-wk-nav-close aria-hidden="true"></div>
 
-    <div class="wk-card wk-mb-4">
-      <div class="wk-flex flex-col wk-gap-4 md:wk-flex-row wk-justify-between flex-wrap">
-        <nav class="wk-nav grow-1 items-center">
-          <a class="wk-nav-item" href="index">Склад</a>
-          <a class="wk-nav-item" href="transactions">Проводки</a>
-          <a class="wk-nav-item active" href="reports">Отчёты</a>
-          <a class="wk-nav-item" href="workers">Сотрудники</a>
-          <a class="wk-nav-item" href="suppliers">Поставщики</a>
-          <a class="wk-nav-item" href="destinations">Объекты</a>
-          <a class="wk-nav-item" href="tools">Инструменты</a>
-        </nav>
-      </div>
-    </div>
-
-    <div class="wk-card wk-mb-4">
-      <div class="wk-flex flex-col gap-6 flex-wrap">
-        <div class="date-controls">
-          <div class="wk-flex wk-items-center wk-gap-2 wk-flex-wrap">
-            <span class="wk-font-semibold">Период отчётов:</span>
-            <label class="wk-flex wk-items-center wk-gap-1">
-              <span class="w-5">с</span> <input type="date" id="dateFrom" class="wk-form-input">
-            </label>
-            <label class="wk-flex wk-items-center wk-gap-1">
-              по <input type="date" id="dateTo" class="wk-form-input">
-            </label>
-          </div>
-          
-          <div class="wk-flex wk-gap-2 wk-flex-wrap">
-            <button id="applyDates" class="wk-btn wk-btn-primary">Применить</button>
-            <button id="resetDates" class="wk-btn wk-btn-secondary">Сбросить</button>
+    <div class="wk-workspace">
+      <header class="wk-topbar">
+        <div class="wk-topbar-left">
+          <button type="button" class="wk-menu-btn" data-wk-nav-toggle aria-controls="wkSidebar" aria-expanded="false" aria-label="Открыть меню">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+          <div class="wk-topbar-title">
+            <span class="wk-topbar-eyebrow">Warehouse Keeper</span>
+            <h1 class="wk-page-title">Отчёты</h1>
           </div>
         </div>
-        
-        <div class="wk-flex flex-col gap-4 flex-wrap">          
-          <div class="export-controls">
+        <div class="wk-topbar-actions">
+          <button id="logoutBtn" class="wk-btn wk-btn-outline" type="button" aria-label="Выйти">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1"/></svg>
+            <span class="wk-logout-label">Выйти</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="wk-main" id="wkMain">
+        <section class="wk-card report-filters" aria-label="Параметры отчётов" data-reveal>
+          <div class="date-controls">
+            <div class="report-filters__row">
+              <span class="report-filters__title">Период отчётов:</span>
+              <div class="report-date-range">
+                <label class="wk-date-field" for="dateFrom">
+                  <span>с</span>
+                  <input type="date" id="dateFrom" class="wk-form-input">
+                </label>
+                <label class="wk-date-field" for="dateTo">
+                  <span>по</span>
+                  <input type="date" id="dateTo" class="wk-form-input">
+                </label>
+              </div>
+            </div>
+
+            <div class="wk-toolbar-group">
+              <button id="applyDates" class="wk-btn wk-btn-primary" type="button">Применить</button>
+              <button id="resetDates" class="wk-btn wk-btn-secondary" type="button">Сбросить</button>
+            </div>
+          </div>
+
+          <div class="wk-toolbar-group report-filters__export">
             <button id="exportAllTx" class="wk-btn wk-btn-primary" type="button">Экспорт (XLS)</button>
+            <p class="wk-text-sm wk-text-muted report-filters__note">
+              Период применяется ко всем отчётам ниже, включая экспорт проводок.
+            </p>
           </div>
-           <p class="wk-text-sm wk-text-muted">
-             Период применяется ко всем отчётам ниже, включая экспорт проводок.
-           </p>
-         </div>
-      </div>
-    </div>
+        </section>
 
-    <div class="wk-card wk-mb-4">
-      <div class="wk-card-header">
-        <h2 class="wk-card-title">Состояние склада</h2>
-      </div>
-      <div id="inventoryLoading" class="wk-loading-spinner hidden"></div>
-      <div id="inventoryError" class="wk-alert wk-alert-error hidden"></div>
-      <div class="table-container">
-        <table class="wk-table" id="inventoryTable" aria-labelledby="inventoryTitle">
-          <caption id="inventoryTitle" class="wk-sr-only">Таблица состояния склада</caption>
-          <thead>
-            <tr>
-              <th scope="col">Товар</th>
-              <th scope="col">Остаток</th>
-              <th scope="col">Приход/мес</th>
-              <th scope="col">Расход/мес</th>
-              <th scope="col">Оборот</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <div id="inventoryControlsContainer"></div>
-    </div>
-
-    <div class="wk-card wk-mb-4">
-      <div class="wk-card-header">
-        <h2 class="wk-card-title">Сводка по проводкам</h2>
-      </div>
-      <div id="txSummary"></div>
-      <div id="txChartLoading" class="wk-loading-spinner hidden"></div>
-      <div id="txChartError" class="wk-alert wk-alert-error hidden"></div>
-      <div class="chart-container">
-        <canvas id="txChart"></canvas>
-      </div>
-    </div>
-
-    <div class="wk-card wk-mb-4">
-      <div class="wk-flex flex-col flex-wrap gap-3 wk-mb-4">
-        <h2 class="wk-card-title">Топ товаров</h2>
-        <div class="export-controls">
-          <button id="refreshTop" class="wk-btn wk-btn-primary">
-            <span class="wk-loading-spinner hidden"></span>
-            Обновить
-          </button>
-          <button id="exportTop" class="wk-btn wk-btn-primary">Экспорт (XLS)</button>
-        </div>
-      </div>
-      <div id="topProductsLoading" class="wk-loading-spinner hidden"></div>
-      <div id="topProductsError" class="wk-alert wk-alert-error hidden"></div>
-      <div class="table-container">
-        <table class="wk-table" id="topProductsTable" aria-labelledby="topProductsTitle">
-          <caption id="topProductsTitle" class="wk-sr-only">Таблица топ товаров</caption>
-          <thead>
-            <tr>
-              <th scope="col">Товар</th>
-              <th scope="col">Сумма (кол-во)</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="wk-card wk-mb-4">
-      <div class="wk-flex flex-col sm:wk-flex-row sm:wk-items-center sm:wk-justify-between gap-3 wk-mb-4">
-        <h2 class="wk-card-title">Низкий остаток</h2>
-        <div class="wk-flex wk-items-center gap-3 wk-flex-wrap">
-          <label class="wk-flex wk-items-center wk-gap-1">
-            <span class="wk-text-sm">Порог</span>
-            <input id="lowThreshold" type="number" value="10" min="1" class="wk-form-input" style="width: 80px;">
-          </label>
-          <div class="export-controls">
-            <button id="refreshLow" class="wk-btn wk-btn-primary">
-              <span class="wk-loading-spinner hidden"></span>
-              Обновить
-            </button>
-            <button id="exportLow" class="wk-btn wk-btn-primary">Экспорт (XLS)</button>
+        <section id="entityReportSection" class="wk-card entity-report" aria-label="Отчёт по одному объекту" data-reveal>
+          <div class="report-card-head">
+            <div>
+              <h2 class="wk-card-title">Отчёт по одному объекту</h2>
+              <p class="wk-card-subtitle">Полная история по выбранному товару, сотруднику, поставщику или объекту за период</p>
+            </div>
           </div>
-        </div>
-      </div>
-      <div id="lowStockLoading" class="wk-loading-spinner hidden"></div>
-      <div id="lowStockError" class="wk-alert wk-alert-error hidden"></div>
-      <div class="table-container">
-        <table class="wk-table" id="lowStockTable" aria-labelledby="lowStockTitle">
-          <caption id="lowStockTitle" class="wk-sr-only">Таблица товаров с низким остатком</caption>
-          <thead>
-            <tr>
-              <th scope="col">ID</th>
-              <th scope="col">Товар</th>
-              <th scope="col">Остаток</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
 
-    <div class="wk-card wk-mb-4">
-      <div class="wk-flex flex-col sm:wk-flex-row sm:wk-items-center sm:wk-justify-between gap-3 wk-mb-4">
-        <h2 class="wk-card-title">Рейтинг сотрудников</h2>
-        <div class="export-controls">
-          <button id="refreshWorkers" class="wk-btn wk-btn-primary">
-            <span class="wk-loading-spinner hidden"></span>
-            Обновить
-          </button>
-          <button id="exportWorkers" class="wk-btn wk-btn-primary">Экспорт (XLS)</button>
-        </div>
-      </div>
-      <div id="workersLoading" class="wk-loading-spinner hidden"></div>
-      <div id="workersError" class="wk-alert wk-alert-error hidden"></div>
-      <div class="table-container">
-        <table class="wk-table" id="workerPerformanceTable" aria-labelledby="workersTitle">
-          <caption id="workersTitle" class="wk-sr-only">Таблица рейтинга сотрудников</caption>
-          <thead>
-            <tr>
-              <th scope="col">Сотрудник</th>
-              <th scope="col">Операций (расход)</th>
-              <th scope="col">Единиц (расход)</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
+          <div class="entity-picker">
+            <div class="entity-picker__controls">
+              <label class="report-control entity-picker__type" for="entityTypeSelect">
+                <span>Тип</span>
+                <select id="entityTypeSelect" class="wk-form-select">
+                  <option value="product">Товар</option>
+                  <option value="worker">Сотрудник</option>
+                  <option value="supplier">Поставщик</option>
+                  <option value="destination">Объект</option>
+                </select>
+              </label>
+              <div class="entity-picker__search">
+                <label class="wk-toolbar-label" for="entitySearch">Объект</label>
+                <div class="wk-search-control">
+                  <svg class="wk-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input id="entitySearch" class="wk-form-input wk-search-input" type="search" placeholder="Начните вводить название..." autocomplete="off" aria-describedby="entityPickerHint">
+                  <div id="entityDropdown" class="dropdown" style="display:none"></div>
+                </div>
+              </div>
+              <div class="wk-toolbar-group entity-picker__actions">
+                <button id="entityLoadBtn" class="wk-btn wk-btn-primary" type="button" disabled>
+                  <span class="wk-loading-spinner hidden" aria-hidden="true"></span>
+                  Показать отчёт
+                </button>
+                <button id="entityExportCsv" class="wk-btn wk-btn-secondary" type="button" disabled>Экспорт CSV</button>
+                <button id="entityExportXlsx" class="wk-btn wk-btn-secondary" type="button" disabled>Экспорт XLSX</button>
+              </div>
+            </div>
+            <p id="entityPickerHint" class="wk-text-sm wk-text-muted entity-picker__hint">
+              Выберите тип и найдите объект по названию. Удалённые сотрудники, поставщики и объекты тоже доступны для отчёта — их история сохраняется.
+            </p>
+          </div>
 
-    <div class="wk-card wk-mb-4">
-      <div class="wk-flex flex-col sm:wk-flex-row sm:wk-items-center sm:wk-justify-between gap-3 wk-mb-4">
-        <h2 class="wk-card-title">Прогноз расхода (риск за 30 дней)</h2>
-        <div class="wk-flex wk-items-center gap-3 wk-flex-wrap">
-          <label class="wk-flex wk-items-center wk-gap-1">
-            <span class="wk-text-sm">Период (дней)</span>
-            <input id="forecastDays" type="number" value="30" min="7" class="wk-form-input" style="width: 80px;">
-          </label>
-          <div class="export-controls">
-            <button id="refreshForecast" class="wk-btn wk-btn-primary">
-              <span class="wk-loading-spinner hidden"></span>
-              Обновить
-            </button>
-            <button id="exportForecast" class="wk-btn wk-btn-primary">Экспорт (XLS)</button>
+          <div id="entityReportError" class="wk-alert wk-alert-error hidden" role="alert"></div>
+          <div id="entityReportLoading" class="wk-section-loading hidden">
+            <span class="wk-loading-spinner" aria-hidden="true"></span>
+            <span>Загрузка отчёта...</span>
           </div>
-        </div>
-      </div>
-      <div id="forecastLoading" class="wk-loading-spinner hidden"></div>
-      <div id="forecastError" class="wk-alert wk-alert-error hidden"></div>
-      <div class="table-container">
-        <table class="wk-table" id="forecastTable" aria-labelledby="forecastTitle">
-          <caption id="forecastTitle" class="wk-sr-only">Таблица прогноза расхода</caption>
-          <thead>
-            <tr>
-              <th scope="col">Товар</th>
-              <th scope="col">Остаток</th>
-              <th scope="col">Расход/день (сред.)</th>
-              <th scope="col">Закончится через (дней)</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
+          <div id="entityReportEmpty" class="entity-report__placeholder">
+            <div class="empty-state__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+            </div>
+            <p class="entity-report__placeholder-title">Объект не выбран</p>
+            <p class="wk-text-sm wk-text-muted">Найдите товар, сотрудника, поставщика или объект выше, чтобы увидеть полный отчёт за выбранный период.</p>
+          </div>
 
-    <div class="wk-grid wk-grid-cols-1 lg:wk-grid-cols-2 wk-gap-4">
-      <div class="wk-card">
-        <div class="wk-flex flex-col sm:wk-flex-row sm:wk-items-center sm:wk-justify-between gap-3 wk-mb-4">
-          <h2 class="wk-card-title">Анализ по объектам</h2>
-          <div class="export-controls">
-            <button id="refreshDestinations" class="wk-btn wk-btn-primary">
-              <span class="wk-loading-spinner hidden"></span>
-              Обновить
-            </button>
-            <button id="exportDestinations" class="wk-btn wk-btn-primary">Экспорт (XLS)</button>
+          <div id="entityReportBody" class="entity-report__body hidden">
+            <div class="entity-report__header">
+              <div class="entity-report__identity">
+                <h3 id="entityReportName" class="entity-report__name"></h3>
+                <div id="entityReportBadges" class="entity-report__badges"></div>
+              </div>
+              <div class="entity-report__links">
+                <a id="entityReportTransactionsLink" class="wk-btn wk-btn-secondary wk-btn-sm" href="transactions.html">Проводки объекта</a>
+              </div>
+            </div>
+
+            <div id="entityReportDetails" class="entity-report__details"></div>
+            <div id="entityReportKpis" class="entity-report__kpis"></div>
+
+            <div class="entity-report__chart-block">
+              <h3 class="entity-report__subtitle">Динамика по дням</h3>
+              <div id="entityChartWrap" class="chart-container entity-report__chart">
+                <canvas id="entityChart" role="img" aria-label="График прихода и расхода по дням"></canvas>
+              </div>
+              <p id="entityChartEmpty" class="wk-text-sm wk-text-muted entity-report__none hidden">За выбранный период операций нет — график появится после первой проводки.</p>
+            </div>
+
+            <div id="entityBreakdowns" class="entity-report__breakdowns"></div>
+
+            <div class="entity-report__transactions">
+              <h3 class="entity-report__subtitle">Последние проводки</h3>
+              <div class="table-container">
+                <table class="wk-table" id="entityTransactionsTable">
+                  <caption class="wk-sr-only">Последние проводки по объекту</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">ID</th>
+                      <th scope="col">Дата</th>
+                      <th scope="col">Тип</th>
+                      <th scope="col">Кол-во</th>
+                      <th scope="col">Товары</th>
+                      <th scope="col">Контрагенты</th>
+                      <th scope="col">Автор</th>
+                      <th scope="col">Примечание</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
           </div>
-        </div>
-        <div id="destinationsLoading" class="wk-loading-spinner hidden"></div>
-        <div id="destinationsError" class="wk-alert wk-alert-error hidden"></div>
-        <div class="chart-table-section">
-          <div class="chart-container">
-            <canvas id="destinationsChart"></canvas>
+        </section>
+
+        <section class="wk-card" aria-label="Состояние склада" data-reveal>
+          <div class="wk-card-header">
+            <div>
+              <h2 class="wk-card-title">Состояние склада</h2>
+              <p class="wk-card-subtitle">Остатки, движение за месяц и оборачиваемость</p>
+            </div>
           </div>
+          <div id="inventoryLoading" class="wk-section-loading hidden">
+            <span class="wk-loading-spinner" aria-hidden="true"></span>
+            <span>Загрузка данных...</span>
+          </div>
+          <div id="inventoryError" class="wk-alert wk-alert-error hidden" role="alert"></div>
           <div class="table-container">
-            <table class="wk-table" id="destinationsTable" aria-labelledby="destinationsTitle">
-              <caption id="destinationsTitle" class="wk-sr-only">Таблица анализа по объектам</caption>
+            <table class="wk-table" id="inventoryTable" aria-labelledby="inventoryTitle">
+              <caption id="inventoryTitle" class="wk-sr-only">Таблица состояния склада</caption>
               <thead>
                 <tr>
-                  <th scope="col">Объект</th>
-                  <th scope="col">Кол-во</th>
+                  <th scope="col">Товар</th>
+                  <th scope="col">Остаток</th>
+                  <th scope="col">Приход/мес</th>
+                  <th scope="col">Расход/мес</th>
+                  <th scope="col">Оборот</th>
                 </tr>
               </thead>
               <tbody></tbody>
             </table>
           </div>
-        </div>
-      </div>
+          <div id="inventoryControlsContainer"></div>
+        </section>
 
-      <div class="wk-card">
-        <div class="wk-flex flex-col sm:wk-flex-row sm:wk-items-center sm:wk-justify-between gap-3 wk-mb-4">
-          <h2 class="wk-card-title">Анализ по поставщикам</h2>
-          <div class="export-controls">
-            <button id="refreshSuppliers" class="wk-btn wk-btn-primary">
-              <span class="wk-loading-spinner hidden"></span>
-              Обновить
-            </button>
-            <button id="exportSuppliers" class="wk-btn wk-btn-primary">Экспорт (XLS)</button>
+        <section class="wk-card" aria-label="Сводка по проводкам" data-reveal>
+          <div class="wk-card-header">
+            <div>
+              <h2 class="wk-card-title">Сводка по проводкам</h2>
+              <p class="wk-card-subtitle">Динамика прихода и расхода за выбранный период</p>
+            </div>
           </div>
-        </div>
-        <div id="suppliersLoading" class="wk-loading-spinner hidden"></div>
-        <div id="suppliersError" class="wk-alert wk-alert-error hidden"></div>
-        <div class="chart-table-section">
+          <div id="txSummary"></div>
+          <div id="txChartLoading" class="wk-section-loading hidden">
+            <span class="wk-loading-spinner" aria-hidden="true"></span>
+            <span>Загрузка данных...</span>
+          </div>
+          <div id="txChartError" class="wk-alert wk-alert-error hidden" role="alert"></div>
           <div class="chart-container">
-            <canvas id="suppliersChart"></canvas>
+            <canvas id="txChart" role="img" aria-label="График прихода и расхода по дням"></canvas>
           </div>
+        </section>
+
+        <section class="wk-card" aria-label="Топ товаров" data-reveal>
+          <div class="report-card-head">
+            <div>
+              <h2 class="wk-card-title">Топ товаров</h2>
+              <p class="wk-card-subtitle">Позиции с наибольшим оборотом за период</p>
+            </div>
+            <div class="export-controls">
+              <button id="refreshTop" class="wk-btn wk-btn-secondary" type="button">
+                <span class="wk-loading-spinner hidden" aria-hidden="true"></span>
+                Обновить
+              </button>
+              <button id="exportTop" class="wk-btn wk-btn-primary" type="button">Экспорт (XLS)</button>
+            </div>
+          </div>
+          <div id="topProductsLoading" class="wk-section-loading hidden">
+            <span class="wk-loading-spinner" aria-hidden="true"></span>
+            <span>Загрузка данных...</span>
+          </div>
+          <div id="topProductsError" class="wk-alert wk-alert-error hidden" role="alert"></div>
           <div class="table-container">
-            <table class="wk-table" id="suppliersTable" aria-labelledby="suppliersTitle">
-              <caption id="suppliersTitle" class="wk-sr-only">Таблица анализа по поставщикам</caption>
+            <table class="wk-table" id="topProductsTable" aria-labelledby="topProductsTitle">
+              <caption id="topProductsTitle" class="wk-sr-only">Таблица топ товаров</caption>
               <thead>
                 <tr>
-                  <th scope="col">Поставщик</th>
-                  <th scope="col">Кол-во</th>
+                  <th scope="col">Товар</th>
+                  <th scope="col">Сумма (кол-во)</th>
                 </tr>
               </thead>
               <tbody></tbody>
             </table>
           </div>
+        </section>
+
+        <section class="wk-card" aria-label="Низкий остаток" data-reveal>
+          <div class="report-card-head">
+            <div>
+              <h2 class="wk-card-title">Низкий остаток</h2>
+              <p class="wk-card-subtitle">Товары, остаток которых не выше указанного порога</p>
+            </div>
+            <div class="report-controls">
+              <label class="report-control" for="lowThreshold">
+                <span>Порог</span>
+                <input id="lowThreshold" type="number" value="10" min="1" class="wk-form-input">
+              </label>
+              <div class="export-controls">
+                <button id="refreshLow" class="wk-btn wk-btn-secondary" type="button">
+                  <span class="wk-loading-spinner hidden" aria-hidden="true"></span>
+                  Обновить
+                </button>
+                <button id="exportLow" class="wk-btn wk-btn-primary" type="button">Экспорт (XLS)</button>
+              </div>
+            </div>
+          </div>
+          <div id="lowStockLoading" class="wk-section-loading hidden">
+            <span class="wk-loading-spinner" aria-hidden="true"></span>
+            <span>Загрузка данных...</span>
+          </div>
+          <div id="lowStockError" class="wk-alert wk-alert-error hidden" role="alert"></div>
+          <div class="table-container">
+            <table class="wk-table" id="lowStockTable" aria-labelledby="lowStockTitle">
+              <caption id="lowStockTitle" class="wk-sr-only">Таблица товаров с низким остатком</caption>
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Товар</th>
+                  <th scope="col">Остаток</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="wk-card" aria-label="Рейтинг сотрудников" data-reveal>
+          <div class="report-card-head">
+            <div>
+              <h2 class="wk-card-title">Рейтинг сотрудников</h2>
+              <p class="wk-card-subtitle">Активность сотрудников по расходу товаров</p>
+            </div>
+            <div class="export-controls">
+              <button id="refreshWorkers" class="wk-btn wk-btn-secondary" type="button">
+                <span class="wk-loading-spinner hidden" aria-hidden="true"></span>
+                Обновить
+              </button>
+              <button id="exportWorkers" class="wk-btn wk-btn-primary" type="button">Экспорт (XLS)</button>
+            </div>
+          </div>
+          <div id="workersLoading" class="wk-section-loading hidden">
+            <span class="wk-loading-spinner" aria-hidden="true"></span>
+            <span>Загрузка данных...</span>
+          </div>
+          <div id="workersError" class="wk-alert wk-alert-error hidden" role="alert"></div>
+          <div class="table-container">
+            <table class="wk-table" id="workerPerformanceTable" aria-labelledby="workersTitle">
+              <caption id="workersTitle" class="wk-sr-only">Таблица рейтинга сотрудников</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Сотрудник</th>
+                  <th scope="col">Операций (расход)</th>
+                  <th scope="col">Единиц (расход)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="wk-card" aria-label="Прогноз расхода" data-reveal>
+          <div class="report-card-head">
+            <div>
+              <h2 class="wk-card-title">Прогноз расхода (риск за 30 дней)</h2>
+              <p class="wk-card-subtitle">Средний дневной расход и прогноз окончания запаса</p>
+            </div>
+            <div class="report-controls">
+              <label class="report-control" for="forecastDays">
+                <span>Период (дней)</span>
+                <input id="forecastDays" type="number" value="30" min="7" class="wk-form-input">
+              </label>
+              <div class="export-controls">
+                <button id="refreshForecast" class="wk-btn wk-btn-secondary" type="button">
+                  <span class="wk-loading-spinner hidden" aria-hidden="true"></span>
+                  Обновить
+                </button>
+                <button id="exportForecast" class="wk-btn wk-btn-primary" type="button">Экспорт (XLS)</button>
+              </div>
+            </div>
+          </div>
+          <div id="forecastLoading" class="wk-section-loading hidden">
+            <span class="wk-loading-spinner" aria-hidden="true"></span>
+            <span>Загрузка данных...</span>
+          </div>
+          <div id="forecastError" class="wk-alert wk-alert-error hidden" role="alert"></div>
+          <div class="table-container">
+            <table class="wk-table" id="forecastTable" aria-labelledby="forecastTitle">
+              <caption id="forecastTitle" class="wk-sr-only">Таблица прогноза расхода</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Товар</th>
+                  <th scope="col">Остаток</th>
+                  <th scope="col">Расход/день (сред.)</th>
+                  <th scope="col">Закончится через (дней)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="wk-grid wk-grid-cols-1 wk-grid-cols-lg-2">
+          <section class="wk-card" aria-label="Анализ по объектам" data-reveal>
+            <div class="report-card-head">
+              <div>
+                <h2 class="wk-card-title">Анализ по объектам</h2>
+                <p class="wk-card-subtitle">Распределение расхода по объектам</p>
+              </div>
+              <div class="export-controls">
+                <button id="refreshDestinations" class="wk-btn wk-btn-secondary" type="button">
+                  <span class="wk-loading-spinner hidden" aria-hidden="true"></span>
+                  Обновить
+                </button>
+                <button id="exportDestinations" class="wk-btn wk-btn-primary" type="button">Экспорт (XLS)</button>
+              </div>
+            </div>
+            <div id="destinationsLoading" class="wk-section-loading hidden">
+              <span class="wk-loading-spinner" aria-hidden="true"></span>
+              <span>Загрузка данных...</span>
+            </div>
+            <div id="destinationsError" class="wk-alert wk-alert-error hidden" role="alert"></div>
+            <div class="chart-table-section">
+              <div class="chart-container">
+                <canvas id="destinationsChart" role="img" aria-label="Диаграмма расхода по объектам"></canvas>
+              </div>
+              <div class="table-container">
+                <table class="wk-table" id="destinationsTable" aria-labelledby="destinationsTitle">
+                  <caption id="destinationsTitle" class="wk-sr-only">Таблица анализа по объектам</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Объект</th>
+                      <th scope="col">Кол-во</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="wk-card" aria-label="Анализ по поставщикам" data-reveal>
+            <div class="report-card-head">
+              <div>
+                <h2 class="wk-card-title">Анализ по поставщикам</h2>
+                <p class="wk-card-subtitle">Распределение прихода по поставщикам</p>
+              </div>
+              <div class="export-controls">
+                <button id="refreshSuppliers" class="wk-btn wk-btn-secondary" type="button">
+                  <span class="wk-loading-spinner hidden" aria-hidden="true"></span>
+                  Обновить
+                </button>
+                <button id="exportSuppliers" class="wk-btn wk-btn-primary" type="button">Экспорт (XLS)</button>
+              </div>
+            </div>
+            <div id="suppliersLoading" class="wk-section-loading hidden">
+              <span class="wk-loading-spinner" aria-hidden="true"></span>
+              <span>Загрузка данных...</span>
+            </div>
+            <div id="suppliersError" class="wk-alert wk-alert-error hidden" role="alert"></div>
+            <div class="chart-table-section">
+              <div class="chart-container">
+                <canvas id="suppliersChart" role="img" aria-label="Диаграмма прихода по поставщикам"></canvas>
+              </div>
+              <div class="table-container">
+                <table class="wk-table" id="suppliersTable" aria-labelledby="suppliersTitle">
+                  <caption id="suppliersTitle" class="wk-sr-only">Таблица анализа по поставщикам</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Поставщик</th>
+                      <th scope="col">Кол-во</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
         </div>
-      </div>
+      </main>
     </div>
   </div>
 
-  <div id="notificationContainer" class="notification-container"></div>
+  <div id="modalRoot"></div>
+  <div id="notificationContainer" class="wk-toast-region" aria-live="polite"></div>
 
-  <script src="auth.js"></script>
   <script src="js/form-utils.js"></script>
   <script>
     const ReportsApp = (function() {
+      const palette = (window.wkUI && wkUI.colors) || {
+        success: '#1f7a55', danger: '#c23b3b',
+        chart: ['#1b5b96', '#d18a1f', '#2f8f83', '#c23b3b', '#5b6f9e', '#b37414', '#3f7f5f', '#7d8fa3']
+      };
+      function hexToRgba(hex, alpha) {
+        const h = String(hex || '').replace('#', '');
+        const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+        const n = parseInt(full, 16);
+        if (isNaN(n)) return hex;
+        const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
       let charts = new Map();
       let currentDateRange = { from: null, to: null };
       
@@ -355,8 +565,17 @@
           return div.innerHTML;
         },
 
+        escapeAttr(text) {
+          return this.escapeHtml(text).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        },
+
         showNotification(message, type = 'info') {
+          if (window.wkUI && typeof wkUI.toast === 'function') {
+            wkUI.toast(message, type);
+            return;
+          }
           const container = document.getElementById('notificationContainer');
+          if (!container) return;
           const notification = document.createElement('div');
           notification.className = `wk-alert ${
             type === 'error' ? 'wk-alert-error' :
@@ -485,11 +704,11 @@
           items.forEach(item => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-              <td class="py-2">${Utils.escapeHtml(item.name)}</td>
-              <td class="py-2">${item.currentStock} ${Utils.escapeHtml(item.unit || '')}</td>
-              <td class="py-2">${item.monthlyInflow}</td>
-              <td class="py-2">${item.monthlyOutflow}</td>
-              <td class="py-2">${((item.turnoverRate || 0) * 100).toFixed(1)}%</td>
+              <td>${Utils.escapeHtml(item.name)}</td>
+              <td>${item.currentStock} ${Utils.escapeHtml(item.unit || '')}</td>
+              <td>${item.monthlyInflow}</td>
+              <td>${item.monthlyOutflow}</td>
+              <td>${((item.turnoverRate || 0) * 100).toFixed(1)}%</td>
             `;
             fragment.appendChild(tr);
           });
@@ -512,7 +731,8 @@
           if (!window.inventoryExpanded) {
             // Show "Show More" button
             const btn = document.createElement('button');
-            btn.className = 'px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded mt-4';
+            btn.type = 'button';
+            btn.className = 'wk-btn wk-btn-primary wk-btn-sm wk-show-more';
             btn.textContent = `Показать ещё (${totalItems - 30} товаров)`;
             btn.addEventListener('click', () => {
               window.inventoryExpanded = true;
@@ -564,17 +784,17 @@
           const summaryEl = document.getElementById('txSummary');
           if (summaryEl) {
             summaryEl.innerHTML = `
-              <div class="wk-grid wk-grid-cols-3 wk-gap-4 wk-mb-4">
-                <div class="text-center">
+              <div class="wk-grid wk-grid-cols-3 report-kpi-grid">
+                <div class="report-kpi">
                   <div class="stat-value">${data.total || 0}</div>
                   <div class="stat-label">всего</div>
                 </div>
-                <div class="text-center">
-                  <div class="stat-value" style="color: rgb(var(--color-success));">${data.incoming || 0}</div>
+                <div class="report-kpi report-kpi--success">
+                  <div class="stat-value">${data.incoming || 0}</div>
                   <div class="stat-label">приход</div>
                 </div>
-                <div class="text-center">
-                  <div class="stat-value" style="color: rgb(var(--color-danger));">${data.outgoing || 0}</div>
+                <div class="report-kpi report-kpi--danger">
+                  <div class="stat-value">${data.outgoing || 0}</div>
                   <div class="stat-label">расход</div>
                 </div>
               </div>
@@ -590,16 +810,16 @@
                 {
                   label: 'приход',
                   data: dailyData.map(d => d.in || 0),
-                  borderColor: 'rgb(34, 197, 94)',
-                  backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                  borderColor: palette.success,
+                  backgroundColor: hexToRgba(palette.success, 0.12),
                   tension: 0.1,
                   fill: true
                 },
                 {
                   label: 'расход',
                   data: dailyData.map(d => d.out || 0),
-                  borderColor: 'rgb(239, 68, 68)',
-                  backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                  borderColor: palette.danger,
+                  backgroundColor: hexToRgba(palette.danger, 0.12),
                   tension: 0.1,
                   fill: true
                 }
@@ -640,8 +860,8 @@
           (data || []).forEach(item => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-              <td class="py-2">${Utils.escapeHtml(item.name)}</td>
-              <td class="py-2">${item.total}</td>
+              <td>${Utils.escapeHtml(item.name)}</td>
+              <td>${item.total}</td>
             `;
             fragment.appendChild(tr);
           });
@@ -674,9 +894,9 @@
           (data || []).forEach(item => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-              <td class="py-2">${item.id}</td>
-              <td class="py-2">${Utils.escapeHtml(item.name)}</td>
-              <td class="py-2">${item.quantity}</td>
+              <td>${item.id}</td>
+              <td>${Utils.escapeHtml(item.name)}</td>
+              <td>${item.quantity}</td>
             `;
             fragment.appendChild(tr);
           });
@@ -709,9 +929,9 @@
           (data || []).forEach(item => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-              <td class="py-2">${Utils.escapeHtml(item.workerName)}</td>
-              <td class="py-2">${item.transactionCount}</td>
-              <td class="py-2">${item.totalQuantity}</td>
+              <td>${Utils.escapeHtml(item.workerName)}</td>
+              <td>${item.transactionCount}</td>
+              <td>${item.totalQuantity}</td>
             `;
             fragment.appendChild(tr);
           });
@@ -745,10 +965,10 @@
             const daysLeft = item.daysToStockout !== null ? Math.floor(item.daysToStockout) : '—';
             const tr = document.createElement('tr');
             tr.innerHTML = `
-              <td class="py-2">${Utils.escapeHtml(item.productName)}</td>
-              <td class="py-2">${item.currentStock}</td>
-              <td class="py-2">${(item.avgDailyConsumption || 0).toFixed(2)}</td>
-              <td class="py-2">${daysLeft}</td>
+              <td>${Utils.escapeHtml(item.productName)}</td>
+              <td>${item.currentStock}</td>
+              <td>${(item.avgDailyConsumption || 0).toFixed(2)}</td>
+              <td>${daysLeft}</td>
             `;
             fragment.appendChild(tr);
           });
@@ -780,8 +1000,8 @@
             (data || []).forEach(item => {
               const tr = document.createElement('tr');
               tr.innerHTML = `
-                <td class="py-2">${Utils.escapeHtml(item.destinationName)}</td>
-                <td class="py-2">${item.totalQuantity}</td>
+                <td>${Utils.escapeHtml(item.destinationName)}</td>
+                <td>${item.totalQuantity}</td>
               `;
               fragment.appendChild(tr);
             });
@@ -796,10 +1016,7 @@
                 labels: data.map(item => item.destinationName),
                 datasets: [{
                   data: data.map(item => item.totalQuantity),
-                  backgroundColor: [
-                    '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', 
-                    '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF'
-                  ]
+                  backgroundColor: palette.chart
                 }]
               },
               options: {
@@ -836,8 +1053,8 @@
             (data || []).forEach(item => {
               const tr = document.createElement('tr');
               tr.innerHTML = `
-                <td class="py-2">${Utils.escapeHtml(item.supplierName)}</td>
-                <td class="py-2">${item.totalQuantity}</td>
+                <td>${Utils.escapeHtml(item.supplierName)}</td>
+                <td>${item.totalQuantity}</td>
               `;
               fragment.appendChild(tr);
             });
@@ -852,10 +1069,7 @@
                 labels: data.map(item => item.supplierName),
                 datasets: [{
                   data: data.map(item => item.totalQuantity),
-                  backgroundColor: [
-                    '#36A2EB', '#FF6384', '#FFCE56', '#4BC0C0',
-                    '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF'
-                  ]
+                  backgroundColor: palette.chart
                 }]
               },
               options: {
@@ -923,7 +1137,545 @@
         }
       };
 
+      const ENTITY_TYPE_LABELS = {
+        product: 'Товар',
+        worker: 'Сотрудник',
+        supplier: 'Поставщик',
+        destination: 'Объект'
+      };
+
+      const BREAKDOWN_ENTITY_TYPE = {
+        products: 'product',
+        workers: 'worker',
+        suppliers: 'supplier',
+        destinations: 'destination'
+      };
+
+      const entityDateShort = (value) => {
+        try {
+          return new Intl.DateTimeFormat('ru-RU', {
+            timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit'
+          }).format(new Date(value));
+        } catch (e) { return String(value || ''); }
+      };
+
+      const entityDateFull = (value) => {
+        try {
+          return new Intl.DateTimeFormat('ru-RU', {
+            timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric'
+          }).format(new Date(value));
+        } catch (e) { return String(value || ''); }
+      };
+
+      const entityDateTime = (value) => {
+        try {
+          return new Intl.DateTimeFormat('ru-RU', {
+            timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+          }).format(new Date(value));
+        } catch (e) { return String(value || ''); }
+      };
+
+      const EntityReportSection = {
+        selected: null,
+        deepLink: false,
+        pickerTimer: null,
+        pickerSeq: 0,
+        reportSeq: 0,
+
+        init() {
+          const typeSelect = document.getElementById('entityTypeSelect');
+          const searchInput = document.getElementById('entitySearch');
+          const dropdown = document.getElementById('entityDropdown');
+          const loadBtn = document.getElementById('entityLoadBtn');
+          if (!typeSelect || !searchInput || !dropdown || !loadBtn) return;
+
+          typeSelect.addEventListener('change', () => {
+            this.clearSelection();
+            this.updatePlaceholder();
+            searchInput.value = '';
+            this.hideDropdown();
+            try { searchInput.focus(); } catch (e) {}
+          });
+
+          searchInput.addEventListener('input', () => {
+            this.clearSelection();
+            const q = searchInput.value.trim();
+            if (this.pickerTimer) clearTimeout(this.pickerTimer);
+            if (!q) { this.pickerSeq++; this.hideDropdown(); return; }
+            this.pickerTimer = setTimeout(() => this.fetchSuggestions(q), 250);
+          });
+
+          searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const q = searchInput.value.trim();
+              if (q) {
+                if (this.pickerTimer) clearTimeout(this.pickerTimer);
+                this.fetchSuggestions(q);
+              }
+            } else if (e.key === 'Escape') {
+              this.hideDropdown();
+            }
+          });
+
+          searchInput.addEventListener('focus', () => {
+            if (dropdown.children.length > 0) dropdown.style.display = 'block';
+          });
+
+          loadBtn.addEventListener('click', () => {
+            if (this.selected) this.loadReport();
+          });
+
+          document.getElementById('entityExportCsv').addEventListener('click', () => this.exportReport('csv'));
+          document.getElementById('entityExportXlsx').addEventListener('click', () => this.exportReport('excel'));
+
+          document.addEventListener('click', (e) => {
+            if (!e.target.closest('.entity-picker__search')) this.hideDropdown();
+          });
+
+          const breakdowns = document.getElementById('entityBreakdowns');
+          if (breakdowns) {
+            breakdowns.addEventListener('click', (e) => {
+              const btn = e.target.closest('button[data-entity-type]');
+              if (!btn) return;
+              const type = btn.getAttribute('data-entity-type');
+              const id = Number(btn.getAttribute('data-entity-id'));
+              const name = btn.getAttribute('data-entity-name') || '';
+              if (!ENTITY_TYPE_LABELS[type] || !Number.isInteger(id) || id < 1) return;
+              this.selectEntity({ type, id, name, deleted: false }, { autoLoad: true });
+              this.scrollIntoView();
+            });
+          }
+
+          this.updatePlaceholder();
+          this.applyUrlParams();
+        },
+
+        updatePlaceholder() {
+          const typeSelect = document.getElementById('entityTypeSelect');
+          const searchInput = document.getElementById('entitySearch');
+          if (!typeSelect || !searchInput) return;
+          const placeholders = {
+            product: 'Например, название товара или артикул',
+            worker: 'Например, ФИО, телефон или должность',
+            supplier: 'Например, название, телефон или товар',
+            destination: 'Например, название, город или адрес'
+          };
+          searchInput.placeholder = placeholders[typeSelect.value] || 'Начните вводить название...';
+        },
+
+        hideDropdown() {
+          const dd = document.getElementById('entityDropdown');
+          if (dd) dd.style.display = 'none';
+        },
+
+        async fetchSuggestions(query) {
+          const dd = document.getElementById('entityDropdown');
+          const typeSelect = document.getElementById('entityTypeSelect');
+          if (!dd || !typeSelect) return;
+          const type = typeSelect.value;
+          const seq = ++this.pickerSeq;
+          try {
+            const res = await authFetch('/api/search?q=' + encodeURIComponent(query));
+            if (seq !== this.pickerSeq) return;
+            if (!res.ok) { this.hideDropdown(); return; }
+            const data = await res.json().catch(() => ({}));
+            if (seq !== this.pickerSeq) return;
+            const items = (data.items || []).filter(it => it.type === type);
+            dd.innerHTML = '';
+            if (!items.length) {
+              const empty = document.createElement('div');
+              empty.className = 'dropdown-item entity-dropdown-empty';
+              empty.textContent = 'Ничего не найдено';
+              dd.appendChild(empty);
+              dd.style.display = 'block';
+              return;
+            }
+            items.forEach(it => {
+              const el = document.createElement('div');
+              el.className = 'dropdown-item';
+              el.setAttribute('role', 'option');
+              el.innerHTML = `<span class="dropdown-item__name">${Utils.escapeHtml(it.name)}</span>` +
+                (it.deleted ? '<span class="wk-badge wk-badge-danger dropdown-item__badge">Удалён</span>' : '');
+              el.addEventListener('mousedown', (e) => e.preventDefault());
+              el.addEventListener('click', () => {
+                this.hideDropdown();
+                this.selectEntity(
+                  { type: it.type, id: it.id, name: it.name, deleted: !!it.deleted },
+                  { autoLoad: true }
+                );
+              });
+              dd.appendChild(el);
+            });
+            dd.style.display = 'block';
+          } catch (err) {
+            console.error('Entity search failed:', err);
+            if (seq === this.pickerSeq) this.hideDropdown();
+          }
+        },
+
+        applyUrlParams() {
+          const params = new URLSearchParams(window.location.search);
+          const from = params.get('from');
+          const to = params.get('to');
+          const dateFrom = document.getElementById('dateFrom');
+          const dateTo = document.getElementById('dateTo');
+          if (dateFrom && from && /^\d{4}-\d{2}-\d{2}$/.test(from)) dateFrom.value = from;
+          if (dateTo && to && /^\d{4}-\d{2}-\d{2}$/.test(to)) dateTo.value = to;
+
+          const entityType = params.get('entityType');
+          const entityId = Number(params.get('entityId'));
+          if (entityType && ENTITY_TYPE_LABELS[entityType] && Number.isInteger(entityId) && entityId > 0) {
+            const name = params.get('name') || ('#' + entityId);
+            this.selected = { type: entityType, id: entityId, name };
+            this.deepLink = true;
+            const typeSelect = document.getElementById('entityTypeSelect');
+            const searchInput = document.getElementById('entitySearch');
+            if (typeSelect) typeSelect.value = entityType;
+            if (searchInput) searchInput.value = name;
+            this.updatePlaceholder();
+            this.setButtonsEnabled(true);
+          }
+        },
+
+        resetView() {
+          Utils.hideSectionError('entityReportError');
+          const loadingEl = document.getElementById('entityReportLoading');
+          const bodyEl = document.getElementById('entityReportBody');
+          const placeholderEl = document.getElementById('entityReportEmpty');
+          if (loadingEl) loadingEl.classList.add('hidden');
+          if (bodyEl) bodyEl.classList.add('hidden');
+          if (placeholderEl) placeholderEl.classList.remove('hidden');
+          ChartManager.destroy('entityChart');
+          const loadBtn = document.getElementById('entityLoadBtn');
+          if (loadBtn) Utils.setLoading(loadBtn, false);
+        },
+
+        clearSelection() {
+          this.selected = null;
+          this.reportSeq++;
+          this.setButtonsEnabled(false);
+          this.updateUrl();
+          this.resetView();
+        },
+
+        setButtonsEnabled(enabled) {
+          ['entityLoadBtn', 'entityExportCsv', 'entityExportXlsx'].forEach(id => {
+            const btn = document.getElementById(id);
+            if (btn) btn.disabled = !enabled;
+          });
+        },
+
+        selectEntity(entity, opts = {}) {
+          this.selected = entity;
+          const typeSelect = document.getElementById('entityTypeSelect');
+          const searchInput = document.getElementById('entitySearch');
+          if (typeSelect) typeSelect.value = entity.type;
+          if (searchInput) searchInput.value = entity.name || ('#' + entity.id);
+          this.updatePlaceholder();
+          this.setButtonsEnabled(true);
+          this.updateUrl();
+          if (opts.autoLoad !== false) this.loadReport();
+        },
+
+        updateUrl() {
+          try {
+            const url = new URL(window.location.href);
+            const s = this.selected;
+            if (s) {
+              url.searchParams.set('entityType', s.type);
+              url.searchParams.set('entityId', String(s.id));
+            } else {
+              url.searchParams.delete('entityType');
+              url.searchParams.delete('entityId');
+            }
+            const dateFrom = document.getElementById('dateFrom');
+            const dateTo = document.getElementById('dateTo');
+            const from = dateFrom ? dateFrom.value : '';
+            const to = dateTo ? dateTo.value : '';
+            if (from) url.searchParams.set('from', from); else url.searchParams.delete('from');
+            if (to) url.searchParams.set('to', to); else url.searchParams.delete('to');
+            window.history.replaceState(null, '', url.toString());
+          } catch (e) {}
+        },
+
+        scrollIntoView() {
+          const section = document.getElementById('entityReportSection');
+          if (section && typeof section.scrollIntoView === 'function') {
+            try { section.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+          }
+        },
+
+        async loadReport(opts = {}) {
+          const selected = this.selected;
+          if (!selected) return;
+          const seq = ++this.reportSeq;
+          const loadingEl = document.getElementById('entityReportLoading');
+          const bodyEl = document.getElementById('entityReportBody');
+          const placeholderEl = document.getElementById('entityReportEmpty');
+          const loadBtn = document.getElementById('entityLoadBtn');
+          if (!loadingEl || !bodyEl || !placeholderEl) return;
+
+          Utils.hideSectionError('entityReportError');
+          loadingEl.classList.remove('hidden');
+          bodyEl.classList.add('hidden');
+          placeholderEl.classList.add('hidden');
+          Utils.setLoading(loadBtn, true);
+          this.updateUrl();
+
+          try {
+            const params = new URLSearchParams();
+            params.set('entityType', selected.type);
+            params.set('entityId', String(selected.id));
+            const dateFrom = document.getElementById('dateFrom');
+            const dateTo = document.getElementById('dateTo');
+            const from = dateFrom ? dateFrom.value : '';
+            const to = dateTo ? dateTo.value : '';
+            if (from) params.set('from', from);
+            if (to) params.set('to', to);
+
+            const res = await authFetch('/api/reports/entity?' + params.toString());
+            const data = await res.json().catch(() => ({}));
+            if (seq !== this.reportSeq) return;
+            if (!res.ok) {
+              const message = res.status === 404
+                ? 'Объект не найден. Если товар был удалён полностью, его история недоступна.'
+                : 'Не удалось загрузить отчёт' + (data && data.error ? ': ' + data.error : ' по объекту');
+              throw new Error(message);
+            }
+
+            const entity = data.entity || {};
+            this.selected = {
+              type: selected.type,
+              id: selected.id,
+              name: entity.name || selected.name,
+              deleted: !!entity.deleted
+            };
+            const searchInput = document.getElementById('entitySearch');
+            if (searchInput) searchInput.value = this.selected.name;
+            this.renderReport(data);
+            bodyEl.classList.remove('hidden');
+            placeholderEl.classList.add('hidden');
+            if (opts.scroll) this.scrollIntoView();
+          } catch (error) {
+            if (seq !== this.reportSeq) return;
+            console.error('Entity report failed:', error);
+            const errorEl = document.getElementById('entityReportError');
+            if (errorEl) {
+              errorEl.textContent = error && error.message ? error.message : 'Не удалось загрузить отчёт по объекту';
+              errorEl.classList.remove('hidden');
+            }
+            placeholderEl.classList.remove('hidden');
+          } finally {
+            if (seq === this.reportSeq) {
+              loadingEl.classList.add('hidden');
+              Utils.setLoading(loadBtn, false);
+            }
+          }
+        },
+
+        renderReport(data) {
+          const fmt = (v) => new Intl.NumberFormat('ru-RU').format(Number(v) || 0);
+          const entity = data.entity || {};
+          const summary = data.summary || {};
+          const typeLabel = ENTITY_TYPE_LABELS[data.entityType] || 'Объект';
+          const unit = summary.unit ? ' ' + summary.unit : '';
+
+          document.getElementById('entityReportName').textContent = entity.name || ('#' + data.entityId);
+          const period = data.period || {};
+          const periodText = (period.from || period.to)
+            ? `Период: ${period.from ? entityDateFull(period.from) : '…'} — ${period.to ? entityDateFull(period.to) : '…'}`
+            : 'За всё время';
+          const badges = [
+            `<span class="wk-badge wk-badge-primary">${Utils.escapeHtml(typeLabel)} #${Number(data.entityId)}</span>`
+          ];
+          if (entity.deleted) badges.push('<span class="wk-badge wk-badge-danger">Удалён</span>');
+          badges.push(`<span class="wk-badge wk-badge-neutral">${Utils.escapeHtml(periodText)}</span>`);
+          document.getElementById('entityReportBadges').innerHTML = badges.join('');
+
+          const details = Array.isArray(entity.details) ? entity.details : [];
+          document.getElementById('entityReportDetails').innerHTML = details.map(d =>
+            `<div class="entity-detail">
+               <p class="entity-detail__label">${Utils.escapeHtml(d.label)}</p>
+               <p class="entity-detail__value">${Utils.escapeHtml(d.value)}</p>
+             </div>`
+          ).join('');
+
+          const kpis = [
+            {
+              value: fmt(summary.transactions),
+              label: 'проводок за период',
+              hint: `приход: ${fmt(summary.incomingTransactions)} · расход: ${fmt(summary.outgoingTransactions)}`
+            },
+            {
+              value: fmt(summary.incomingQuantity) + unit,
+              label: 'приход',
+              hint: `${fmt(summary.incomingTransactions)} операций`,
+              tone: 'success'
+            },
+            {
+              value: fmt(summary.outgoingQuantity) + unit,
+              label: 'расход',
+              hint: `${fmt(summary.outgoingTransactions)} операций`,
+              tone: 'danger'
+            }
+          ];
+          if (summary.currentStock !== null && summary.currentStock !== undefined) {
+            kpis.push({
+              value: fmt(summary.currentStock) + unit,
+              label: 'остаток на складе',
+              hint: 'текущий остаток'
+            });
+          }
+          kpis.push({
+            value: summary.lastTransaction ? entityDateTime(summary.lastTransaction) : '—',
+            label: 'последняя операция',
+            hint: 'за выбранный период',
+            small: true
+          });
+          document.getElementById('entityReportKpis').innerHTML = kpis.map(k => {
+            const tone = k.tone === 'success' ? ' report-kpi--success' : k.tone === 'danger' ? ' report-kpi--danger' : '';
+            return `<div class="report-kpi${tone}">
+              <div class="stat-value${k.small ? ' entity-kpi__value--sm' : ''}">${Utils.escapeHtml(k.value)}</div>
+              <div class="stat-label">${Utils.escapeHtml(k.label)}</div>
+              <div class="entity-kpi__hint">${Utils.escapeHtml(k.hint)}</div>
+            </div>`;
+          }).join('');
+
+          const daily = Array.isArray(data.daily) ? data.daily : [];
+          const chartWrap = document.getElementById('entityChartWrap');
+          const chartEmpty = document.getElementById('entityChartEmpty');
+          if (daily.length > 0) {
+            if (chartWrap) chartWrap.classList.remove('hidden');
+            if (chartEmpty) chartEmpty.classList.add('hidden');
+            ChartManager.create('entityChart', {
+              type: 'bar',
+              data: {
+                labels: daily.map(d => entityDateShort(d.date)),
+                datasets: [
+                  {
+                    label: 'Приход',
+                    data: daily.map(d => d.incoming),
+                    backgroundColor: hexToRgba(palette.success, 0.7),
+                    borderColor: palette.success,
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    maxBarThickness: 28
+                  },
+                  {
+                    label: 'Расход',
+                    data: daily.map(d => d.outgoing),
+                    backgroundColor: hexToRgba(palette.danger, 0.7),
+                    borderColor: palette.danger,
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    maxBarThickness: 28
+                  }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                scales: {
+                  y: { beginAtZero: true, ticks: { precision: 0 } },
+                  x: { ticks: { maxRotation: 45, autoSkip: true } }
+                }
+              }
+            });
+          } else {
+            ChartManager.destroy('entityChart');
+            if (chartWrap) chartWrap.classList.add('hidden');
+            if (chartEmpty) chartEmpty.classList.remove('hidden');
+          }
+
+          const breakdownsEl = document.getElementById('entityBreakdowns');
+          const breakdowns = Array.isArray(data.breakdowns) ? data.breakdowns : [];
+          breakdownsEl.innerHTML = breakdowns.map(b => {
+            const targetType = BREAKDOWN_ENTITY_TYPE[b.key];
+            const rows = Array.isArray(b.rows) ? b.rows : [];
+            const rowsHtml = rows.map(r => {
+              const nameHtml = r.id && targetType
+                ? `<button type="button" class="entity-link" data-entity-type="${targetType}" data-entity-id="${Number(r.id)}" data-entity-name="${Utils.escapeAttr(r.name)}" title="Открыть отчёт по этому объекту">${Utils.escapeHtml(r.name)}</button>`
+                : Utils.escapeHtml(r.name);
+              return `<tr>
+                <td>${nameHtml}</td>
+                <td class="entity-num">${fmt(r.transactions)}</td>
+                <td class="entity-num">${fmt(r.quantity)}${r.unit ? ' ' + Utils.escapeHtml(r.unit) : ''}</td>
+                <td class="entity-num">${r.lastDate ? entityDateFull(r.lastDate) : '—'}</td>
+              </tr>`;
+            }).join('');
+            return `<div class="entity-breakdown">
+              <h3 class="entity-report__subtitle">${Utils.escapeHtml(b.title)} <span class="wk-count">${rows.length}</span></h3>
+              ${rows.length > 0
+                ? `<div class="table-container">
+                     <table class="wk-table wk-table-compact entity-breakdown__table">
+                       <thead>
+                         <tr>
+                           <th scope="col">Название</th>
+                           <th scope="col">Операций</th>
+                           <th scope="col">Количество</th>
+                           <th scope="col">Последняя операция</th>
+                         </tr>
+                       </thead>
+                       <tbody>${rowsHtml}</tbody>
+                     </table>
+                   </div>`
+                : '<p class="wk-text-sm wk-text-muted entity-report__none">Нет данных за выбранный период</p>'}
+            </div>`;
+          }).join('');
+
+          const tbody = document.querySelector('#entityTransactionsTable tbody');
+          const txs = Array.isArray(data.recentTransactions) ? data.recentTransactions : [];
+          if (txs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="wk-table-empty">За выбранный период проводок нет</td></tr>';
+          } else {
+            tbody.innerHTML = txs.map(tx => {
+              const isIn = tx.type === 'in';
+              const badge = isIn ? 'wk-badge-success' : 'wk-badge-danger';
+              const items = (tx.items || []).map(it =>
+                `${Utils.escapeHtml(it.productName)} × ${Math.abs(Number(it.delta) || 0)}`
+              ).join(', ') || '—';
+              const parties = [];
+              if (tx.supplierName) parties.push('Поставщик: ' + tx.supplierName);
+              if (tx.destinationName) parties.push('Объект: ' + tx.destinationName);
+              if (tx.workerName) parties.push('Сотрудник: ' + tx.workerName);
+              return `<tr>
+                <td>#${tx.id}</td>
+                <td class="entity-num">${Utils.formatDate(tx.date)}</td>
+                <td><span class="wk-badge ${badge}">${isIn ? 'Приход' : 'Расход'}</span></td>
+                <td class="entity-num">${fmt(Math.abs(Number(tx.quantity) || 0))}</td>
+                <td>${items}</td>
+                <td>${parties.length ? parties.map(p => Utils.escapeHtml(p)).join('<br>') : '—'}</td>
+                <td>${tx.authorUsername ? '@' + Utils.escapeHtml(tx.authorUsername) : '—'}</td>
+                <td class="entity-tx-note">${tx.note ? Utils.escapeHtml(tx.note) : '—'}</td>
+              </tr>`;
+            }).join('');
+          }
+
+          const link = document.getElementById('entityReportTransactionsLink');
+          if (link) {
+            link.href = 'transactions.html?entityType=' + encodeURIComponent(data.entityType) +
+              '&entityId=' + encodeURIComponent(data.entityId) +
+              '&entityName=' + encodeURIComponent(entity.name || '');
+          }
+        },
+
+        exportReport(format) {
+          if (!this.selected) return;
+          const btn = document.getElementById(format === 'csv' ? 'entityExportCsv' : 'entityExportXlsx');
+          Utils.setLoading(btn, true);
+          ExportService.downloadReport('entity', {
+            format,
+            entityType: this.selected.type,
+            entityId: this.selected.id
+          }).finally(() => Utils.setLoading(btn, false));
+        }
+      };
+
       function initEventListeners() {
+        EntityReportSection.init();
         document.getElementById('applyDates').addEventListener('click', loadAllReports);
         document.getElementById('resetDates').addEventListener('click', () => {
           document.getElementById('dateFrom').value = '';
@@ -969,6 +1721,10 @@
        
        async function loadAllReports() {
          try {
+           const entityTask = EntityReportSection.selected
+             ? EntityReportSection.loadReport({ scroll: EntityReportSection.deepLink })
+             : Promise.resolve();
+           EntityReportSection.deepLink = false;
            await Promise.all([
              ReportSections.loadInventory(),
              ReportSections.loadTransactions(),
@@ -977,7 +1733,8 @@
              ReportSections.loadWorkerPerformance(),
              ReportSections.loadConsumptionForecast(),
              ReportSections.loadDestinationStats(),
-             ReportSections.loadSupplierStats()
+             ReportSections.loadSupplierStats(),
+             entityTask
            ]);
          } catch (error) {
            Utils.showNotification('Не удалось загрузить некоторые отчеты', 'error');

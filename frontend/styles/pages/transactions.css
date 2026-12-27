@@ -1,35 +1,122 @@
-.search-wrap { display: inline-block; position: relative; }
+/* Transactions page-specific rules */
 
-.dropdown {
-  position: absolute;
-  left: 0;
-  top: 100%;
-  background: white;
-  border: 1px solid rgb(var(--color-gray-300));
-  border-radius: var(--radius);
-  max-height: 200px;
-  overflow: auto;
-  width: 100%;
-  z-index: 10;
-  box-shadow: var(--shadow-md);
+#transactionsTable {
+  min-width: 1040px;
 }
 
-.dropdown div { padding: var(--space-2) var(--space-3); cursor: pointer; border-bottom: 1px solid rgb(var(--color-gray-100)); }
-.dropdown div:hover { background-color: rgb(var(--color-gray-50)); }
-.dropdown div:last-child { border-bottom: none; }
+#transactionsTable td:nth-child(3),
+#transactionsTable td:nth-child(6),
+#transactionsTable td:nth-child(7) {
+  min-width: 140px;
+  white-space: normal;
+}
 
-.sort-btn { cursor: pointer; background: none; border: 0; padding: 0; color: rgb(var(--color-primary)); font-weight: 500; transition: color 0.2s; }
-.sort-btn:hover { color: rgb(var(--color-primary-dark)); text-decoration: underline; }
+.sort-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
 
-.type.in { color: rgb(var(--color-success)); font-weight: 600; }
-.type.out { color: rgb(var(--color-danger)); font-weight: 600; }
+.sort-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  padding: 4px;
+  background: var(--wk-surface-2);
+  border: 1px solid var(--wk-border);
+  border-radius: 9px;
+}
 
-.table-container { overflow-x: auto; margin-bottom: var(--space-6); }
+.sort-btn {
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--wk-text-2);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-2) var(--ease-soft),
+    color var(--dur-2) var(--ease-soft),
+    box-shadow var(--dur-2) var(--ease-out);
+}
 
-.note-cell { min-width: 150px; cursor: text; transition: background-color 0.2s; }
-.note-cell:focus { background-color: rgb(var(--color-primary) / 0.05); outline: 2px solid rgb(var(--color-primary) / 0.5); border-radius: var(--radius-sm); }
+.sort-btn:hover {
+  background: var(--wk-primary-soft);
+  color: var(--wk-primary);
+}
 
-@media (max-width: 768px) {
-  .sort-controls { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
-  .sort-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.sort-btn:focus-visible {
+  outline: 2px solid var(--wk-accent);
+  outline-offset: 1px;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--wk-border);
+}
+
+.note-cell {
+  min-width: 170px;
+  cursor: text;
+  border-radius: 6px;
+  transition: background-color var(--dur-2) var(--ease-soft), box-shadow var(--dur-2) var(--ease-soft);
+}
+
+.note-cell:hover {
+  background: var(--wk-surface-2);
+  box-shadow: inset 0 0 0 1px var(--wk-border);
+}
+
+.note-cell:focus {
+  outline: none;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px var(--wk-primary), inset 0 0 0 1px var(--wk-primary);
+}
+
+/* A saved note change is its own entity (TransactionEdit); the count is shown as a
+   pseudo-element so it never becomes part of the editable note text. */
+.note-cell[data-edited]::after {
+  content: 'изменено ' attr(data-edited);
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: var(--wk-accent-strong);
+  background: var(--wk-accent-soft);
+}
+
+@media (max-width: 640px) {
+  .sort-controls {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .search-row .wk-search-field {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .search-row .wk-search-meta {
+    width: 100%;
+    justify-content: flex-start;
+  }
 }

@@ -1,86 +1,110 @@
 import { Router } from 'express'
 import type { Request, Response } from 'express'
-import { prisma } from '../prisma'
+import { NOW_UTC, one, query } from '../db'
+import { asyncHandler } from '../errors'
+import { requireAdmin } from '../middleware/auth'
+import { asBody, isBlank, likePattern, parseId, parseText } from '../lib/validate'
 
 const router = Router()
-router.get('/api/locations', async (req: Request, res: Response) => {
-  const showDeleted = req.query.showDeleted === 'true'
-  const search = String(req.query.search || '').trim()
-  const sortField = String(req.query.sort || 'id').trim()
-  const sortDir = String(req.query.sortDir || 'asc').trim().toLowerCase() as 'asc' | 'desc'
-  
-  // Whitelist sort fields to prevent injection
-  const validSortFields = ['id', 'name', 'city', 'district', 'address']
-  const sort = validSortFields.includes(sortField) ? sortField : 'id'
-  
-  const where: any = showDeleted ? undefined : { deleted: false }
-  
+const SORT_FIELDS = ['id', 'name', 'city', 'district', 'address']
+
+function nullable(value: unknown): string | null {
+  return isBlank(value) ? null : String(value).trim()
+}
+
+// Readable by workers too: the расход form needs the destination list.
+router.get('/api/locations', asyncHandler(async (req: Request, res: Response) => {
+  const showDeleted = req.dbUser?.role === 'admin' && String(req.query.showDeleted || '') === 'true'
+  const search = String(req.query.search || '').trim().slice(0, 200)
+  const requestedSort = String(req.query.sort || 'id').trim()
+  const sort = SORT_FIELDS.includes(requestedSort) ? requestedSort : 'id'
+  const sortDir = String(req.query.sortDir || 'asc').trim().toLowerCase() === 'desc' ? 'DESC' : 'ASC'
+
+  const conditions: string[] = []
+  const params: unknown[] = []
+  if (!showDeleted) conditions.push('deleted = false')
   if (search) {
-    where.OR = [
-      { name: { contains: search, mode: 'insensitive' } },
-      { city: { contains: search, mode: 'insensitive' } },
-      { district: { contains: search, mode: 'insensitive' } },
-      { address: { contains: search, mode: 'insensitive' } }
-    ]
+    params.push(likePattern(search))
+    const p = `$${params.length}`
+    conditions.push(`(name ILIKE ${p} OR city ILIKE ${p} OR district ILIKE ${p} OR address ILIKE ${p})`)
   }
-  
-  const l = await prisma.location.findMany({
-    where: where,
-    orderBy: { [sort]: sortDir }
-  })
-  res.json(l)
-})
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
 
-router.post('/api/locations', async (req: Request, res: Response) => {
-  const { name, city, district, address } = req.body
-  if (!name) return res.status(400).json({ error: 'name required' })
-  const existing = await prisma.location.findUnique({ where: { name } })
+  const locations = await query(
+    `SELECT id, name, city, district, address, deleted, "createdAt"
+       FROM location
+       ${where}
+      ORDER BY "${sort}" ${sortDir}, id ASC`,
+    params,
+  )
+  res.json(locations)
+}))
+
+router.post('/api/locations', requireAdmin, asyncHandler(async (req: Request, res: Response) => {
+  const body = asBody(req.body)
+  const name = parseText(body.name, 'name', { required: true, max: 200 })!
+
+  const existing = await one<{ id: number }>('SELECT id FROM location WHERE name = $1', [name])
   if (existing) return res.status(400).json({ error: 'location exists' })
-  const l = await prisma.location.create({ data: { name, city: city || null, district: district || null, address: address || null } as any })
-  res.json(l)
-})
 
-router.delete('/api/locations/:id', async (req: Request, res: Response) => {
-  const id = Number(req.params.id)
-  try {
-    await prisma.location.update({ 
-      where: { id },
-      data: { deleted: true }
-    })
-    res.json({ ok: true })
-  } catch (e) {
-    res.status(500).json({ error: 'failed to delete location' })
-  }
-})
+  const location = await one(
+    `INSERT INTO location (name, city, district, address, deleted, "createdAt")
+     VALUES ($1, $2, $3, $4, false, ${NOW_UTC})
+     RETURNING *`,
+    [name, nullable(body.city), nullable(body.district), nullable(body.address)],
+  )
+  res.json(location)
+}))
 
-router.patch('/api/locations/:id', async (req: Request, res: Response) => {
-  const id = Number(req.params.id)
-  const { name, city, district, address } = req.body
+router.delete('/api/locations/:id', requireAdmin, asyncHandler(async (req: Request, res: Response) => {
+  const id = parseId(req.params.id)
+  const deleted = await one('UPDATE location SET deleted = true WHERE id = $1 RETURNING id', [id])
+  if (!deleted) return res.status(404).json({ error: 'location not found' })
+  res.json({ ok: true })
+}))
 
-  try {
-    const existing = await prisma.location.findUnique({ where: { id } })
-    if (!existing) return res.status(404).json({ error: 'location not found' })
+router.patch('/api/locations/:id', requireAdmin, asyncHandler(async (req: Request, res: Response) => {
+  const id = parseId(req.params.id)
+  const body = asBody(req.body)
 
-    if (name && name !== existing.name) {
-      const dup = await prisma.location.findUnique({ where: { name } })
-      if (dup && dup.id !== id) return res.status(400).json({ error: 'location exists' })
+  const existing = await one<{
+    id: number
+    name: string
+    city: string | null
+    district: string | null
+    address: string | null
+  }>('SELECT id, name, city, district, address FROM location WHERE id = $1', [id])
+  if (!existing) return res.status(404).json({ error: 'location not found' })
+
+  let name = existing.name
+  if (body.name !== undefined) {
+    const next = String(body.name).trim()
+    if (!next) return res.status(400).json({ error: 'name required' })
+    if (next.length > 200) return res.status(400).json({ error: 'name is too long (max 200)' })
+    if (next !== existing.name) {
+      const dup = await one<{ id: number }>(
+        'SELECT id FROM location WHERE name = $1 AND id <> $2 LIMIT 1',
+        [next, id],
+      )
+      if (dup) return res.status(400).json({ error: 'location exists' })
     }
-
-    const updated = await prisma.location.update({
-      where: { id },
-      data: {
-        name: name !== undefined ? name : existing.name,
-        city: city !== undefined ? (city || null) : existing.city,
-        district: district !== undefined ? (district || null) : existing.district,
-        address: address !== undefined ? (address || null) : existing.address
-      } as any
-    })
-
-    res.json(updated)
-  } catch (err) {
-    console.error('Error updating location:', err)
-    res.status(500).json({ error: 'Internal server error' })
+    name = next
   }
-})
+
+  const updated = await one(
+    `UPDATE location
+        SET name = $2, city = $3, district = $4, address = $5
+      WHERE id = $1
+      RETURNING *`,
+    [
+      id,
+      name,
+      body.city !== undefined ? nullable(body.city) : existing.city,
+      body.district !== undefined ? nullable(body.district) : existing.district,
+      body.address !== undefined ? nullable(body.address) : existing.address,
+    ],
+  )
+  res.json(updated)
+}))
 
 export { router as locationsRouter }

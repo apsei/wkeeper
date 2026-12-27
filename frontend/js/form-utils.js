@@ -66,103 +66,88 @@
       if (data && data.items && Array.isArray(data.items)) return data.items;
       return [];
     },
-    // Pagination UI Component Generator (Tailwind only, responsive)
+    // Accessible pagination component (semantic classes, responsive)
     // Usage: createPaginationControls({ currentPage, totalPages, onPageChange, position: 'top-right' })
     createPaginationControls: function (opts) {
       const { currentPage, totalPages, onPageChange, position = 'bottom-center', id = 'pagination' } = opts;
-      
+      const safeTotal = Math.max(1, Number(totalPages) || 1);
+      const safeCurrent = Math.min(safeTotal, Math.max(1, Number(currentPage) || 1));
+      const positionClass = position === 'top-right'
+        ? 'wk-pagination--top-right'
+        : position === 'bottom-center'
+          ? 'wk-pagination--bottom-center'
+          : 'wk-pagination--between';
+
       const container = document.createElement('div');
       container.id = id;
-      
-      // Layer 1: Previous buttons (<<, <)
-      const leftLayerEl = document.createElement('div');
-      leftLayerEl.className = 'flex gap-1';
-      
-      const firstPageBtn = document.createElement('button');
-      firstPageBtn.className = 'px-2 py-1 text-xs sm:text-sm bg-gray-200 hover:bg-gray-300 text-gray-800 rounded disabled:opacity-50 disabled:cursor-not-allowed';
-      firstPageBtn.textContent = '<<';
-      firstPageBtn.disabled = currentPage <= 1;
-      firstPageBtn.addEventListener('click', () => onPageChange(1));
-      leftLayerEl.appendChild(firstPageBtn);
-      
-      const prevBtn = document.createElement('button');
-      prevBtn.className = 'px-2 py-1 text-xs sm:text-sm bg-gray-200 hover:bg-gray-300 text-gray-800 rounded disabled:opacity-50 disabled:cursor-not-allowed';
-      prevBtn.textContent = '<';
-      prevBtn.disabled = currentPage <= 1;
-      prevBtn.addEventListener('click', () => onPageChange(currentPage - 1));
-      leftLayerEl.appendChild(prevBtn);
-      
-      // Layer 2: Slider + Page input
-      const sliderLayerEl = document.createElement('div');
-      sliderLayerEl.className = 'flex gap-2 items-center flex-1 justify-center px-2 min-w-0';
-      
+      container.className = 'wk-pagination ' + positionClass;
+      container.setAttribute('role', 'navigation');
+      container.setAttribute('aria-label', 'Постраничная навигация');
+
+      const makePageButton = (label, ariaLabel, disabled, targetPage) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wk-page-btn';
+        btn.textContent = label;
+        btn.setAttribute('aria-label', ariaLabel);
+        btn.disabled = disabled;
+        btn.addEventListener('click', () => onPageChange(targetPage));
+        return btn;
+      };
+
+      // Previous group (first, previous)
+      const leftGroup = document.createElement('div');
+      leftGroup.className = 'wk-pagination__group';
+      leftGroup.appendChild(makePageButton('«', 'Первая страница', safeCurrent <= 1, 1));
+      leftGroup.appendChild(makePageButton('‹', 'Предыдущая страница', safeCurrent <= 1, safeCurrent - 1));
+
+      // Page slider + number input
+      const center = document.createElement('div');
+      center.className = 'wk-pagination__center';
+
       const slider = document.createElement('input');
       slider.type = 'range';
       slider.min = '1';
-      slider.max = String(totalPages);
-      slider.value = String(currentPage);
-      slider.className = 'w-full max-w-xs h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer accent-blue-600';
+      slider.max = String(safeTotal);
+      slider.value = String(safeCurrent);
+      slider.className = 'wk-page-slider';
+      slider.setAttribute('aria-label', 'Страница');
       slider.addEventListener('change', (e) => onPageChange(Number(e.target.value)));
-      sliderLayerEl.appendChild(slider);
-      
-      const pageInputContainer = document.createElement('div');
-      pageInputContainer.className = 'flex items-center gap-1 whitespace-nowrap text-xs sm:text-sm';
-      
+      center.appendChild(slider);
+
       const pageInput = document.createElement('input');
       pageInput.type = 'number';
       pageInput.min = '1';
-      pageInput.max = String(totalPages);
-      pageInput.value = String(currentPage);
-      pageInput.className = 'w-12 px-2 py-1 border border-gray-300 rounded text-center';
+      pageInput.max = String(safeTotal);
+      pageInput.value = String(safeCurrent);
+      pageInput.className = 'wk-page-input';
+      pageInput.setAttribute('aria-label', 'Номер страницы');
       pageInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') {
-          const page = Math.max(1, Math.min(totalPages, Number(e.target.value)));
+          const page = Math.max(1, Math.min(safeTotal, Number(e.target.value)));
           onPageChange(page);
         }
       });
-      pageInput.addEventListener('blur', (e) => {
-        const page = Math.max(1, Math.min(totalPages, Number(e.target.value)));
-        pageInput.value = String(currentPage);
+      pageInput.addEventListener('blur', () => {
+        pageInput.value = String(safeCurrent);
       });
-      pageInputContainer.appendChild(pageInput);
-      
+      center.appendChild(pageInput);
+
       const ofLabel = document.createElement('span');
-      ofLabel.textContent = ` / ${totalPages}`;
-      pageInputContainer.appendChild(ofLabel);
-      
-      sliderLayerEl.appendChild(pageInputContainer);
-      
-      // Layer 3: Next buttons (>, >>)
-      const rightLayerEl = document.createElement('div');
-      rightLayerEl.className = 'flex gap-1';
-      
-      const nextBtn = document.createElement('button');
-      nextBtn.className = 'px-2 py-1 text-xs sm:text-sm bg-gray-200 hover:bg-gray-300 text-gray-800 rounded disabled:opacity-50 disabled:cursor-not-allowed';
-      nextBtn.textContent = '>';
-      nextBtn.disabled = currentPage >= totalPages;
-      nextBtn.addEventListener('click', () => onPageChange(currentPage + 1));
-      rightLayerEl.appendChild(nextBtn);
-      
-      const lastPageBtn = document.createElement('button');
-      lastPageBtn.className = 'px-2 py-1 text-xs sm:text-sm bg-gray-200 hover:bg-gray-300 text-gray-800 rounded disabled:opacity-50 disabled:cursor-not-allowed';
-      lastPageBtn.textContent = '>>';
-      lastPageBtn.disabled = currentPage >= totalPages;
-      lastPageBtn.addEventListener('click', () => onPageChange(totalPages));
-      rightLayerEl.appendChild(lastPageBtn);
-      
-      // Main container - responsive layout with 3 layers
-      if (position === 'top-right') {
-        container.className = 'flex flex-col-reverse sm:flex-row gap-2 items-center justify-end mb-4';
-      } else if (position === 'bottom-center') {
-        container.className = 'flex flex-col-reverse sm:flex-row gap-2 items-center justify-center mt-4 pt-4 border-t border-gray-300';
-      } else {
-        container.className = 'flex flex-col-reverse sm:flex-row gap-2 items-center justify-between p-4';
-      }
-      
-      container.appendChild(leftLayerEl);
-      container.appendChild(sliderLayerEl);
-      container.appendChild(rightLayerEl);
-      
+      ofLabel.className = 'wk-page-of';
+      ofLabel.textContent = `из ${safeTotal}`;
+      center.appendChild(ofLabel);
+
+      // Next group (next, last)
+      const rightGroup = document.createElement('div');
+      rightGroup.className = 'wk-pagination__group';
+      rightGroup.appendChild(makePageButton('›', 'Следующая страница', safeCurrent >= safeTotal, safeCurrent + 1));
+      rightGroup.appendChild(makePageButton('»', 'Последняя страница', safeCurrent >= safeTotal, safeTotal));
+
+      container.appendChild(leftGroup);
+      container.appendChild(center);
+      container.appendChild(rightGroup);
+
       return container;
     }
   };

@@ -1,126 +1,211 @@
 import { Router } from 'express'
 import type { Request, Response } from 'express'
-import { prisma } from '../prisma'
+import { NOW_UTC, one, query } from '../db'
+import { asyncHandler } from '../errors'
+import { requireAdmin } from '../middleware/auth'
+import { asBody, isBlank, likePattern, parseId, parseText } from '../lib/validate'
+import { normalizePhone } from '../lib/phone'
 
 const router = Router()
-router.get('/api/suppliers', async (req: Request, res: Response) => {
-  const showDeleted = req.query.showDeleted === 'true'
-  const suppliers = await prisma.supplier.findMany({
-    where: showDeleted ? undefined : { deleted: false }
-  })
+const EMAIL_RE = /^\S+@\S+\.\S+$/
 
-  const rows: Array<{ supplierId: number, productId: number, productName: string, total: number }> = await prisma.$queryRaw`
-    SELECT t."supplierId" as "supplierId", ti."productId" as "productId", p.name as "productName", SUM(ABS(ti.delta)) as total
-    FROM "TransactionItem" ti
-    JOIN "transaction" t ON ti."transactionId" = t.id
-    JOIN "product" p ON ti."productId" = p.id
-    WHERE t."supplierId" IS NOT NULL AND t.type = 'in'
-    GROUP BY t."supplierId", ti."productId", p.name
-  `
+// Readable by workers too: the приход form needs the supplier list.
+// `search` matches supplier details and supplied product names; response rows carry the
+// complete supplied-items list and summary totals so the admin table can expand a row
+// into a full supplier card without a second request.
+router.get('/api/suppliers', asyncHandler(async (req: Request, res: Response) => {
+  const isAdmin = req.dbUser?.role === 'admin'
+  const search = String(req.query.search || '').trim().slice(0, 200)
+  const pattern = search ? likePattern(search) : null
 
-  const map: Record<number, Array<{ productId: number, name: string, total: number }>> = {}
-  rows.forEach(r => {
-    if (!map[r.supplierId]) map[r.supplierId] = []
-    map[r.supplierId].push({ productId: r.productId, name: r.productName, total: Number(r.total) })
-  })
+  // Workers only need the id + name lookup for the приход form.
+  if (!isAdmin) {
+    const lookup = await query<{ id: number; name: string; phone: string | null; email: string | null; deleted: boolean; createdAt: Date }>(
+      'SELECT id, name, phone, email, deleted, "createdAt" FROM supplier WHERE deleted = false ORDER BY id',
+    )
+    return res.json(lookup)
+  }
 
-  const result = suppliers.map(s => ({ ...s, supplied: map[s.id] || [] }))
-  res.json(result)
-})
+  const showDeleted = String(req.query.showDeleted || '') === 'true'
 
-router.post('/api/suppliers', async (req: Request, res: Response) => {
-  const { name, phone, email } = req.body
-  if (!name) return res.status(400).json({ error: 'name required' })
-  const existing = await prisma.supplier.findUnique({ where: { name } })
+  const suppliers = await query<{
+    id: number
+    name: string
+    phone: string | null
+    email: string | null
+    deleted: boolean
+    createdAt: Date
+  }>(
+    `SELECT s.id, s.name, s.phone, s.email, s.deleted, s."createdAt"
+       FROM supplier s
+      WHERE ($1::boolean OR s.deleted = false)
+        AND ($2::text IS NULL
+             OR s.name ILIKE $2
+             OR s.phone ILIKE $2
+             OR s.email ILIKE $2
+             OR EXISTS (
+               SELECT 1
+                 FROM "transaction" t
+                 JOIN "TransactionItem" ti ON ti."transactionId" = t.id
+                 LEFT JOIN product p ON p.id = ti."productId"
+                WHERE t."supplierId" = s.id AND t.type = 'in'
+                  AND (ti."productName" ILIKE $2 OR p.name ILIKE $2 OR ti."productSku" ILIKE $2)
+             ))
+      ORDER BY s.id`,
+    [showDeleted, pattern],
+  )
+
+  if (suppliers.length === 0) return res.json([])
+  const supplierIds = suppliers.map((s) => s.id)
+
+  // Only aggregate history for the suppliers actually being returned. Grouping falls back
+  // to the item snapshot name/unit for products that were hard-deleted after delivery.
+  const rows = await query<{
+    supplierId: number
+    productId: number | null
+    productName: string
+    unit: string | null
+    total: string
+    deliveries: number
+    lastDate: Date
+  }>(
+    `SELECT t."supplierId",
+            ti."productId",
+            COALESCE(p.name, ti."productName") AS "productName",
+            p.unit AS unit,
+            SUM(ABS(ti.delta))::bigint AS total,
+            count(DISTINCT t.id)::int AS deliveries,
+            MAX(t.date) AS "lastDate"
+       FROM "TransactionItem" ti
+       JOIN "transaction" t ON ti."transactionId" = t.id
+       LEFT JOIN product p ON p.id = ti."productId"
+      WHERE t."supplierId" = ANY($1::int[]) AND t.type = 'in'
+      GROUP BY t."supplierId", ti."productId", COALESCE(p.name, ti."productName"), p.unit
+      ORDER BY total DESC, "productName" ASC`,
+    [supplierIds],
+  )
+
+  const deliveryRows = await query<{ supplierId: number; deliveries: number; lastDelivery: Date }>(
+    `SELECT "supplierId", count(*)::int AS deliveries, MAX(date) AS "lastDelivery"
+       FROM "transaction"
+      WHERE "supplierId" = ANY($1::int[]) AND type = 'in'
+      GROUP BY "supplierId"`,
+    [supplierIds],
+  )
+
+  type SuppliedItem = {
+    productId: number | null
+    name: string
+    unit: string
+    total: number
+    deliveries: number
+    lastDate: Date
+  }
+  const bySupplier = new Map<number, SuppliedItem[]>()
+  for (const r of rows) {
+    const list = bySupplier.get(r.supplierId) ?? []
+    list.push({
+      productId: r.productId,
+      name: r.productName,
+      unit: r.unit || '',
+      total: Number(r.total),
+      deliveries: r.deliveries,
+      lastDate: r.lastDate,
+    })
+    bySupplier.set(r.supplierId, list)
+  }
+  const byDelivery = new Map(deliveryRows.map((d) => [d.supplierId, d]))
+
+  res.json(
+    suppliers.map((s) => {
+      const supplied = bySupplier.get(s.id) ?? []
+      const delivery = byDelivery.get(s.id)
+      return {
+        ...s,
+        supplied,
+        productsCount: supplied.length,
+        totalQuantity: supplied.reduce((sum, item) => sum + item.total, 0),
+        deliveries: delivery?.deliveries ?? 0,
+        lastDelivery: delivery?.lastDelivery ?? null,
+      }
+    }),
+  )
+}))
+
+router.post('/api/suppliers', requireAdmin, asyncHandler(async (req: Request, res: Response) => {
+  const body = asBody(req.body)
+  const name = parseText(body.name, 'name', { required: true, max: 200 })!
+
+  const existing = await one<{ id: number }>('SELECT id FROM supplier WHERE name = $1', [name])
   if (existing) return res.status(400).json({ error: 'supplier exists' })
 
-  const phoneStr = phone ? String(phone).trim() : ''
-  const emailStr = email ? String(email).trim() : ''
+  const phoneStr = isBlank(body.phone) ? '' : String(body.phone).trim()
+  const emailStr = isBlank(body.email) ? '' : String(body.email).trim()
   if (!phoneStr && !emailStr) return res.status(400).json({ error: 'phone or email required' })
 
-  let normalizedPhone: string | undefined = undefined
-  if (phoneStr) {
-    const digits = phoneStr.replace(/\D/g, '')
-    if (digits.length === 11 && (digits.startsWith('7') || digits.startsWith('8'))) {
-      const raw = digits.slice(1)
-      normalizedPhone = `+7-${raw.slice(0,3)}-${raw.slice(3,6)}-${raw.slice(6,8)}-${raw.slice(8,10)}`
-    } else if (digits.length === 10) {
-      normalizedPhone = `+7-${digits.slice(0,3)}-${digits.slice(3,6)}-${digits.slice(6,8)}-${digits.slice(8,10)}`
-    } else {
-      return res.status(400).json({ error: 'номер должен содержать 10 цифр или 11 цифр начиная с 7/8' })
-    }
-  }
+  const phone = phoneStr ? normalizePhone(phoneStr) : null
+  if (emailStr && !EMAIL_RE.test(emailStr)) return res.status(400).json({ error: 'invalid email' })
 
-  if (emailStr && !/^\S+@\S+\.\S+$/.test(emailStr)) return res.status(400).json({ error: 'invalid email' })
+  const supplier = await one(
+    `INSERT INTO supplier (name, phone, email, deleted, "createdAt")
+     VALUES ($1, $2, $3, false, ${NOW_UTC})
+     RETURNING *`,
+    [name, phone, emailStr || null],
+  )
+  res.json(supplier)
+}))
 
-  const s = await prisma.supplier.create({ data: { name, phone: normalizedPhone, email: emailStr || null } })
-  res.json(s)
-})
+router.delete('/api/suppliers/:id', requireAdmin, asyncHandler(async (req: Request, res: Response) => {
+  const id = parseId(req.params.id)
+  const deleted = await one('UPDATE supplier SET deleted = true WHERE id = $1 RETURNING id', [id])
+  if (!deleted) return res.status(404).json({ error: 'supplier not found' })
+  res.json({ ok: true })
+}))
 
-router.delete('/api/suppliers/:id', async (req: Request, res: Response) => {
-  const id = Number(req.params.id)
-  try {
-    await prisma.supplier.update({ 
-      where: { id },
-      data: { deleted: true }
-    })
-    res.json({ ok: true })
-  } catch (e) {
-    res.status(500).json({ error: 'failed to delete supplier' })
-  }
-})
+router.patch('/api/suppliers/:id', requireAdmin, asyncHandler(async (req: Request, res: Response) => {
+  const id = parseId(req.params.id)
+  const body = asBody(req.body)
 
-router.patch('/api/suppliers/:id', async (req: Request, res: Response) => {
-  const id = Number(req.params.id)
-  const { name, phone, email } = req.body
+  const existing = await one<{
+    id: number
+    name: string
+    phone: string | null
+    email: string | null
+  }>('SELECT id, name, phone, email FROM supplier WHERE id = $1', [id])
+  if (!existing) return res.status(404).json({ error: 'supplier not found' })
 
-  try {
-    const existing = await prisma.supplier.findUnique({ where: { id } })
-    if (!existing) return res.status(404).json({ error: 'supplier not found' })
-
-    if (name && name !== existing.name) {
-      const dup = await prisma.supplier.findFirst({ where: { name, id: { not: id } } as any })
+  let name = existing.name
+  if (body.name !== undefined) {
+    const next = String(body.name).trim()
+    if (!next) return res.status(400).json({ error: 'name required' })
+    if (next.length > 200) return res.status(400).json({ error: 'name is too long (max 200)' })
+    if (next !== existing.name) {
+      const dup = await one<{ id: number }>(
+        'SELECT id FROM supplier WHERE name = $1 AND id <> $2 LIMIT 1',
+        [next, id],
+      )
       if (dup) return res.status(400).json({ error: 'supplier with this name exists' })
     }
-
-    let normalizedPhone: string | null = existing.phone ?? null
-    if (phone !== undefined) {
-      const phoneStr = String(phone || '').trim()
-      if (!phoneStr) {
-        normalizedPhone = null
-      } else {
-        const digits = phoneStr.replace(/\D/g, '')
-        if (digits.length === 11 && (digits.startsWith('7') || digits.startsWith('8'))) {
-          const raw = digits.slice(1)
-          normalizedPhone = `+7-${raw.slice(0,3)}-${raw.slice(3,6)}-${raw.slice(6,8)}-${raw.slice(8,10)}`
-        } else if (digits.length === 10) {
-          normalizedPhone = `+7-${digits.slice(0,3)}-${digits.slice(3,6)}-${digits.slice(6,8)}-${digits.slice(8,10)}`
-        } else {
-          return res.status(400).json({ error: 'номер должен содержать 10 цифр или 11 цифр начиная с 7/8' })
-        }
-      }
-    }
-
-    const emailStr = email !== undefined ? (String(email).trim() || null) : existing.email
-
-    if (emailStr && !/^\S+@\S+\.\S+$/.test(emailStr)) {
-      return res.status(400).json({ error: 'invalid email' })
-    }
-
-    const updated = await prisma.supplier.update({
-      where: { id },
-      data: {
-        name: name !== undefined ? name : existing.name,
-        phone: normalizedPhone,
-        email: emailStr
-      } as any
-    })
-
-    res.json(updated)
-  } catch (err) {
-    console.error('Error updating supplier:', err)
-    res.status(500).json({ error: 'Internal server error' })
+    name = next
   }
-})
+
+  let phone = existing.phone
+  if (body.phone !== undefined) {
+    phone = isBlank(body.phone) ? null : normalizePhone(body.phone)
+  }
+
+  let email = existing.email
+  if (body.email !== undefined) {
+    const next = isBlank(body.email) ? null : String(body.email).trim()
+    if (next && !EMAIL_RE.test(next)) return res.status(400).json({ error: 'invalid email' })
+    email = next
+  }
+
+  const updated = await one(
+    'UPDATE supplier SET name = $2, phone = $3, email = $4 WHERE id = $1 RETURNING *',
+    [id, name, phone, email],
+  )
+  res.json(updated)
+}))
 
 export { router as suppliersRouter }

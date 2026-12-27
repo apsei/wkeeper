@@ -1,646 +1,821 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ui kit</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --color-primary: 37 99 235;
-      --color-primary-dark: 29 78 216;
-      --color-danger: 220 38 38;
-      --color-success: 22 163 74;
-      --color-warning: 245 158 11;
-      --color-gray-50: 249 250 251;
-      --color-gray-100: 243 244 246;
-      --color-gray-200: 229 231 235;
-      --color-gray-300: 209 213 219;
-      --color-gray-400: 156 163 175;
-      --color-gray-500: 107 114 128;
-      --color-gray-600: 75 85 99;
-      --color-gray-700: 55 65 81;
-      --color-gray-800: 31 41 55;
-      --color-gray-900: 17 24 39;
-      
-      --space-1: 0.25rem;
-      --space-2: 0.5rem;
-      --space-3: 0.75rem;
-      --space-4: 1rem;
-      --space-5: 1.25rem;
-      --space-6: 1.5rem;
-      --space-8: 2rem;
-      --space-10: 2.5rem;
-      
-      --radius-sm: 0.25rem;
-      --radius: 0.5rem;
-      --radius-md: 0.375rem;
-      --radius-lg: 0.75rem;
-      
-      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    }
-
-    .wk-base {
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      line-height: 1.5;
-      color: rgb(var(--color-gray-800));
-    }
-
-    .wk-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-2);
-      padding: var(--space-2) var(--space-4);
-      border-radius: var(--radius);
-      font-weight: 500;
-      font-size: 0.875rem;
-      line-height: 1.25rem;
-      border: 1px solid transparent;
-      transition: all 0.2s ease-in-out;
-      cursor: pointer;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    
-    .wk-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none !important;
-    }
-    
-    .wk-btn-primary {
-      background-color: rgb(var(--color-primary));
-      color: white;
-      border-color: rgb(var(--color-primary));
-    }
-    
-    .wk-btn-primary:hover:not(:disabled) {
-      background-color: rgb(var(--color-primary-dark));
-      border-color: rgb(var(--color-primary-dark));
-      transform: translateY(-1px);
-      box-shadow: var(--shadow);
-    }
-    
-    .wk-btn-secondary {
-      background-color: rgb(var(--color-gray-100));
-      color: rgb(var(--color-gray-700));
-      border-color: rgb(var(--color-gray-200));
-    }
-    
-    .wk-btn-secondary:hover:not(:disabled) {
-      background-color: rgb(var(--color-gray-200));
-      border-color: rgb(var(--color-gray-300));
-    }
-    
-    .wk-btn-danger {
-      background-color: rgb(var(--color-danger));
-      color: white;
-      border-color: rgb(var(--color-danger));
-    }
-    
-    .wk-btn-danger:hover:not(:disabled) {
-      background-color: rgb(185 28 28);
-      border-color: rgb(185 28 28);
-      transform: translateY(-1px);
-      box-shadow: var(--shadow);
-    }
-    
-    .wk-btn-outline {
-      background-color: transparent;
-      color: rgb(var(--color-primary));
-      border-color: rgb(var(--color-primary));
-    }
-    
-    .wk-btn-outline:hover:not(:disabled) {
-      background-color: rgb(var(--color-primary));
-      color: white;
-    }
-    
-    .wk-btn-sm {
-      padding: var(--space-1) var(--space-3);
-      font-size: 0.75rem;
-      line-height: 1rem;
-    }
-    
-    .wk-btn-lg {
-      padding: var(--space-3) var(--space-6);
-      font-size: 1rem;
-      line-height: 1.5rem;
-    }
-
-    .wk-card {
-      background: white;
-      border: 1px solid rgb(var(--color-gray-200));
-      border-radius: var(--radius-lg);
-      padding: var(--space-6);
-      box-shadow: var(--shadow-sm);
-      transition: box-shadow 0.2s ease-in-out;
-    }
-    
-    .wk-card:hover {
-      box-shadow: var(--shadow);
-    }
-    
-    .wk-card-header {
-      margin-bottom: var(--space-4);
-    }
-    
-    .wk-card-title {
-      font-size: 1.125rem;
-      font-weight: 600;
-      color: rgb(var(--color-gray-900));
-      margin: 0;
-    }
-    
-    .wk-card-body {
-      color: rgb(var(--color-gray-600));
-    }
-
-    .wk-form-group {
-      margin-bottom: var(--space-4);
-    }
-    
-    .wk-form-label {
-      display: block;
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: rgb(var(--color-gray-700));
-      margin-bottom: var(--space-1);
-    }
-    
-    .wk-form-input {
-      width: 100%;
-      padding: var(--space-2) var(--space-3);
-      border: 1px solid rgb(var(--color-gray-300));
-      border-radius: var(--radius);
-      font-size: 0.875rem;
-      transition: all 0.2s;
-    }
-    
-    .wk-form-input:focus {
-      outline: none;
-      border-color: rgb(var(--color-primary));
-      box-shadow: 0 0 0 3px rgb(var(--color-primary) / 0.1);
-    }
-    
-    .wk-form-input:disabled {
-      background-color: rgb(var(--color-gray-50));
-      color: rgb(var(--color-gray-500));
-      cursor: not-allowed;
-    }
-    
-    .wk-form-error {
-      font-size: 0.75rem;
-      color: rgb(var(--color-danger));
-      margin-top: var(--space-1);
-    }
-    
-    .wk-form-help {
-      font-size: 0.75rem;
-      color: rgb(var(--color-gray-500));
-      margin-top: var(--space-1);
-    }
-
-    .wk-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
-    }
-    
-    .wk-table th {
-      background-color: rgb(var(--color-gray-50));
-      padding: var(--space-3) var(--space-4);
-      text-align: left;
-      font-weight: 600;
-      color: rgb(var(--color-gray-700));
-      border-bottom: 1px solid rgb(var(--color-gray-200));
-    }
-    
-    .wk-table td {
-      padding: var(--space-3) var(--space-4);
-      border-bottom: 1px solid rgb(var(--color-gray-200));
-      color: rgb(var(--color-gray-600));
-    }
-    
-    .wk-table tbody tr:hover {
-      background-color: rgb(var(--color-gray-50));
-    }
-    
-    .wk-table-compact th,
-    .wk-table-compact td {
-      padding: var(--space-2) var(--space-3);
-    }
-
-    .wk-nav {
-      display: flex;
-      gap: var(--space-2);
-      flex-wrap: wrap;
-    }
-    
-    .wk-nav-item {
-      padding: var(--space-2) var(--space-4);
-      border-radius: var(--radius);
-      color: rgb(var(--color-gray-600));
-      text-decoration: none;
-      font-weight: 500;
-      transition: all 0.2s;
-    }
-    
-    .wk-nav-item:hover {
-      background-color: rgb(var(--color-gray-100));
-      color: rgb(var(--color-gray-700));
-    }
-    
-    .wk-nav-item.active {
-      background-color: rgb(var(--color-primary));
-      color: white;
-    }
-
-    .wk-alert {
-      padding: var(--space-4);
-      border-radius: var(--radius);
-      border: 1px solid;
-      margin-bottom: var(--space-4);
-    }
-    
-    .wk-alert-success {
-      background-color: rgb(var(--color-success) / 0.1);
-      border-color: rgb(var(--color-success));
-      color: rgb(21 128 61);
-    }
-    
-    .wk-alert-error {
-      background-color: rgb(var(--color-danger) / 0.1);
-      border-color: rgb(var(--color-danger));
-      color: rgb(185 28 28);
-    }
-    
-    .wk-alert-warning {
-      background-color: rgb(var(--color-warning) / 0.1);
-      border-color: rgb(var(--color-warning));
-      color: rgb(180 83 9);
-    }
-    
-    .wk-alert-info {
-      background-color: rgb(var(--color-primary) / 0.1);
-      border-color: rgb(var(--color-primary));
-      color: rgb(var(--color-primary));
-    }
-    
-    .wk-loading {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-    }
-    
-    .wk-loading-spinner {
-      width: 1rem;
-      height: 1rem;
-      border: 2px solid rgb(var(--color-gray-200));
-      border-top: 2px solid rgb(var(--color-primary));
-      border-radius: 50%;
-      animation: wk-spin 1s linear infinite;
-    }
-    
-    @keyframes wk-spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    
-    .wk-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: var(--space-1) var(--space-2);
-      font-size: 0.75rem;
-      font-weight: 500;
-      border-radius: var(--radius-sm);
-      white-space: nowrap;
-    }
-    
-    .wk-badge-primary {
-      background-color: rgb(var(--color-primary) / 0.1);
-      color: rgb(var(--color-primary));
-    }
-    
-    .wk-badge-success {
-      background-color: rgb(var(--color-success) / 0.1);
-      color: rgb(var(--color-success));
-    }
-    
-    .wk-badge-warning {
-      background-color: rgb(var(--color-warning) / 0.1);
-      color: rgb(var(--color-warning));
-    }
-    
-    .wk-badge-danger {
-      background-color: rgb(var(--color-danger) / 0.1);
-      color: rgb(var(--color-danger));
-    }
-
-    .wk-container {
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 var(--space-4);
-    }
-    
-    .wk-page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: var(--space-6);
-    }
-    
-    .wk-page-title {
-      font-size: 1.875rem;
-      font-weight: 700;
-      color: rgb(var(--color-gray-900));
-      margin: 0;
-    }
-    
-    .wk-grid {
-      display: grid;
-      gap: var(--space-4);
-    }
-    
-    .wk-grid-cols-1 { grid-template-columns: 1fr; }
-    .wk-grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
-    .wk-grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
-    
-    @media (min-width: 768px) {
-      .wk-grid-cols-md-2 { grid-template-columns: repeat(2, 1fr); }
-      .wk-grid-cols-md-3 { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    .wk-sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-    
-    .wk-text-muted {
-      color: rgb(var(--color-gray-500));
-    }
-    
-    .wk-text-sm {
-      font-size: 0.875rem;
-    }
-    
-    .wk-text-xs {
-      font-size: 0.75rem;
-    }
-    
-    .wk-font-semibold {
-      font-weight: 600;
-    }
-    
-    .wk-mb-4 { margin-bottom: var(--space-4); }
-    .wk-mb-6 { margin-bottom: var(--space-6); }
-    .wk-mt-2 { margin-top: var(--space-2); }
-    .wk-mt-4 { margin-top: var(--space-4); }
-    
-    .wk-p-4 { padding: var(--space-4); }
-    .wk-p-6 { padding: var(--space-6); }
-    
-    .wk-gap-2 { gap: var(--space-2); }
-    .wk-gap-4 { gap: var(--space-4); }
-    
-    .wk-flex { display: flex; }
-    .wk-items-center { align-items: center; }
-    .wk-justify-between { justify-content: space-between; }
-    .wk-flex-wrap { flex-wrap: wrap; }
-  </style>
+  <title>Warehouse Keeper — Библиотека компонентов</title>
+  <meta name="description" content="Blueprint design system: токены, типографика, компоненты и паттерны Warehouse Keeper.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/ui-kit.css">
+  <link rel="stylesheet" href="styles/pages/ui-kit.css">
+  <script src="js/vendor/chart.umd.min.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="auth.js"></script>
+  <script src="js/access-guard.js"></script>
 </head>
-<body class="wk-base wk-p-6" style="background-color: rgb(var(--color-gray-50));">
-  <div class="wk-container">
-    
-    <header flex justify-between items-center mb-6>
-      <div>
-        <h1 text-3xl font-bold>Warehouse Keeper - Библиотека компонентов</h1>
-        <p class="wk-text-muted">Переиспользуемые компоненты для единообразного дизайна</p>
-      </div>
-    </header>
+<body class="wk-base kit-page">
+  <a class="wk-skip-link" href="#kitMain">Перейти к содержимому</a>
 
-    <nav class="wk-nav wk-mb-6">
-      <a href="#" px-3 py-2 text-blue-700 font-semibold border-b-2 border-blue-600>Компоненты</a>
-      <a href="#" px-3 py-2 text-gray-600 hover:text-blue-600>Документация</a>
-      <a href="#" px-3 py-2 text-gray-600 hover:text-blue-600>Примеры</a>
-    </nav>
+  <header class="kit-header">
+    <div class="wk-container kit-header__inner">
+      <a class="kit-brand" href="index.html" aria-label="Warehouse Keeper — на главную">
+        <span class="kit-brand__mark" aria-hidden="true">WK</span>
+        <span class="kit-brand__text">
+          <span class="kit-brand__name">Warehouse Keeper</span>
+          <span class="kit-brand__sub">Design System</span>
+        </span>
+      </a>
+      <nav class="kit-nav" aria-label="Разделы библиотеки">
+        <a href="#palette">Палитра</a>
+        <a href="#typography">Текст</a>
+        <a href="#buttons">Кнопки</a>
+        <a href="#cards">Карточки</a>
+        <a href="#forms">Формы</a>
+        <a href="#badges">Метки</a>
+        <a href="#tables">Таблицы</a>
+        <a href="#feedback">Отклик</a>
+        <a href="#charts">Графики</a>
+        <a href="#shell">Оболочка</a>
+      </nav>
+      <a class="wk-btn wk-btn-primary wk-btn-sm" href="index.html">Открыть склад</a>
+    </div>
+  </header>
 
-    <section class="wk-card wk-mb-6">
-      <div border-b pb-4 mb-4>
-        <h2 text-2xl font-bold>Кнопки</h2>
+  <section class="kit-hero">
+    <div class="wk-container kit-hero__inner">
+      <span class="kit-hero__eyebrow">Blueprint · версия 2.0</span>
+      <h1 class="kit-hero__title">Библиотека компонентов <em>Warehouse Keeper</em></h1>
+      <p class="kit-hero__lead">
+        Единая дизайн-система для управления складом: глубокий графитово-синий контур навигации,
+        прохладный туман рабочей области и чертёжная сетка. Токены → компоненты → страницы,
+        без сторонних CSS-фреймворков и внешних CDN.
+      </p>
+      <div class="kit-hero__meta">
+        <span class="kit-chip">Свои шрифты Noto Sans</span>
+        <span class="kit-chip">Только cubic-bezier кривые</span>
+        <span class="kit-chip">Адаптив 320–1500px</span>
+        <span class="kit-chip">prefers-reduced-motion</span>
+        <span class="kit-chip">Локальный Chart.js</span>
       </div>
-      <div class="wk-grid wk-grid-cols-1 wk-gap-4">
-        <div class="wk-flex wk-gap-2 wk-flex-wrap">
-          <button px-4 py-2 rounded-lg font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700>Основная кнопка</button>
-          <button px-4 py-2 rounded-lg font-semibold transition-colors bg-gray-200 text-gray-800 hover:bg-gray-300>Вторичная кнопка</button>
-          <button px-4 py-2 rounded-lg font-semibold transition-colors bg-red-600 text-white hover:bg-red-700>Опасная кнопка</button>
-          <button px-4 py-2 rounded-lg font-semibold transition-colors border border-gray-300 text-gray-700 hover:bg-gray-50>Контурная кнопка</button>
-        </div>
-        <div class="wk-flex wk-gap-2 wk-flex-wrap">
-          <button class="px-3 py-1 text-sm rounded-lg font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700">Маленькая кнопка</button>
-          <button class="wk-btn wk-btn-primary wk-btn-lg">Большая кнопка</button>
-          <button px-4 py-2 rounded-lg font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700 disabled>Неактивная кнопка</button>
-        </div>
-        <div class="wk-flex wk-gap-2 wk-flex-wrap">
-          <button px-4 py-2 rounded-lg font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700>
-            <span animate-spin inline-block w-4 h-4 border-2 border-gray-300 border-t-blue-600 rounded-full></span>
-            Кнопка с загрузкой
-          </button>
-        </div>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="wk-card wk-mb-6">
-      <div border-b pb-4 mb-4>
-        <h2 text-2xl font-bold>Карточки</h2>
-      </div>
-      <div grid grid-cols-1 md:grid-cols-2 gap-4>
-        <div bg-white rounded-lg shadow-md p-6>
-          <div border-b pb-4 mb-4>
-            <h3 text-2xl font-bold>Обычная карточка</h3>
+  <main class="kit-main" id="kitMain">
+    <div class="wk-container kit-layout">
+      <aside class="kit-toc" aria-label="Содержание">
+        <p class="kit-toc__title">Содержание</p>
+        <ol>
+          <li><a href="#palette">Палитра и токены</a></li>
+          <li><a href="#typography">Типографика</a></li>
+          <li><a href="#buttons">Кнопки</a></li>
+          <li><a href="#cards">Карточки и KPI</a></li>
+          <li><a href="#forms">Формы</a></li>
+          <li><a href="#badges">Метки и статусы</a></li>
+          <li><a href="#tables">Таблицы и пагинация</a></li>
+          <li><a href="#feedback">Обратная связь</a></li>
+          <li><a href="#charts">Графики</a></li>
+          <li><a href="#shell">Оболочка и движение</a></li>
+        </ol>
+      </aside>
+
+      <div class="kit-content">
+
+        <!-- 01 Палитра -->
+        <section class="kit-section" id="palette" aria-labelledby="paletteTitle">
+          <div class="kit-section__head">
+            <span class="kit-section__num" aria-hidden="true">01</span>
+            <div>
+              <h2 class="kit-section__title" id="paletteTitle">Палитра и токены</h2>
+              <p class="kit-section__desc">Все цвета, отступы, радиусы, тени и кривые движения объявлены в <span class="kit-inline-code">:root</span> файла <span class="kit-inline-code">styles/ui-kit.css</span>. Компоненты используют только токены.</p>
+            </div>
           </div>
-          <div class="wk-card-body">
-            <p>Это базовая карточка с заголовком и основным содержимым.</p>
-          </div>
-        </div>
-        <div bg-white rounded-lg shadow-md p-6>
-          <div border-b pb-4 mb-4>
-            <h3 text-2xl font-bold>Карточка с метками</h3>
-            <span class="wk-badge wk-badge-success wk-mt-2">Активно</span>
-          </div>
-          <div class="wk-card-body">
-            <p>Карточки могут содержать метки и другие индикаторы статуса.</p>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <section class="wk-card wk-mb-6">
-      <div border-b pb-4 mb-4>
-        <h2 text-2xl font-bold>Элементы форм</h2>
-      </div>
-      <div class="wk-grid wk-grid-cols-1 wk-gap-4" style="max-width: 400px;">
-        <div mb-4>
-          <label block text-sm font-semibold mb-2 for="example-input">Email адрес</label>
-          <input type="email" id="example-input" w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder="user@example.com">
-          <div class="wk-form-help">Мы никогда не передадим вашу почту третьим лицам.</div>
-        </div>
-        
-        <div mb-4>
-          <label block text-sm font-semibold mb-2 for="example-disabled">Неактивное поле</label>
-          <input type="text" id="example-disabled" w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 value="Неактивное значение" disabled>
-        </div>
-        
-        <div mb-4>
-          <label block text-sm font-semibold mb-2 for="example-error">Поле с ошибкой</label>
-          <input type="text" id="example-error" w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 style="border-color: rgb(var(--color-danger));">
-          <div text-red-600 text-sm>Это поле обязательно для заполнения.</div>
-        </div>
-        
-        <button px-4 py-2 rounded-lg font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700>Отправить форму</button>
-      </div>
-    </section>
+          <div class="wk-card">
+            <div class="kit-swatch-grid">
+              <div class="kit-swatch">
+                <div class="kit-swatch__chip" style="background:#081a2c"></div>
+                <div class="kit-swatch__meta"><span class="kit-swatch__name">Ink 950</span><span class="kit-swatch__value">--wk-ink-950 · #081a2c</span></div>
+              </div>
+              <div class="kit-swatch">
+                <div class="kit-swatch__chip" style="background:#0b2136"></div>
+                <div class="kit-swatch__meta"><span class="kit-swatch__name">Rail</span><span class="kit-swatch__value">--wk-rail · #0b2136</span></div>
+              </div>
+              <div class="kit-swatch">
+                <div class="kit-swatch__chip" style="background:#12304c"></div>
+                <div class="kit-swatch__meta"><span class="kit-swatch__name">Ink 800</span><span class="kit-swatch__value">--wk-ink-800 · #12304c</span></div>
+              </div>
+              <div class="kit-swatch">
+                <div class="kit-swatch__chip" style="background:#1b5b96"></div>
+                <div class="kit-swatch__meta"><span class="kit-swatch__name">Primary</span><span class="kit-swatch__value">--wk-primary · #1b5b96</span></div>
+              </div>
+              <div class="kit-swatch">
+                <div class="kit-swatch__chip" style="background:#d18a1f"></div>
+                <div class="kit-swatch__meta"><span class="kit-swatch__name">Accent</span><span class="kit-swatch__value">--wk-accent · #d18a1f</span></div>
+              </div>
+              <div class="kit-swatch">
+                <div class="kit-swatch__chip" style="background:#1f7a55"></div>
+                <div class="kit-swatch__meta"><span class="kit-swatch__name">Success</span><span class="kit-swatch__value">--wk-success · #1f7a55</span></div>
+              </div>
+              <div class="kit-swatch">
+                <div class="kit-swatch__chip" style="background:#c23b3b"></div>
+                <div class="kit-swatch__meta"><span class="kit-swatch__name">Danger</span><span class="kit-swatch__value">--wk-danger · #c23b3b</span></div>
+              </div>
+              <div class="kit-swatch">
+                <div class="kit-swatch__chip" style="background:#a96c12"></div>
+                <div class="kit-swatch__meta"><span class="kit-swatch__name">Warning</span><span class="kit-swatch__value">--wk-warning · #a96c12</span></div>
+              </div>
+              <div class="kit-swatch">
+                <div class="kit-swatch__chip" style="background:#edf1f6"></div>
+                <div class="kit-swatch__meta"><span class="kit-swatch__name">Canvas</span><span class="kit-swatch__value">--wk-canvas · #edf1f6</span></div>
+              </div>
+              <div class="kit-swatch">
+                <div class="kit-swatch__chip" style="background:#f5f7fa"></div>
+                <div class="kit-swatch__meta"><span class="kit-swatch__name">Surface 2</span><span class="kit-swatch__value">--wk-surface-2 · #f5f7fa</span></div>
+              </div>
+              <div class="kit-swatch">
+                <div class="kit-swatch__chip" style="background:#d9e2ec"></div>
+                <div class="kit-swatch__meta"><span class="kit-swatch__name">Border</span><span class="kit-swatch__value">--wk-border · #d9e2ec</span></div>
+              </div>
+              <div class="kit-swatch">
+                <div class="kit-swatch__chip" style="background:#6d8094"></div>
+                <div class="kit-swatch__meta"><span class="kit-swatch__name">Text muted</span><span class="kit-swatch__value">--wk-text-muted · #6d8094</span></div>
+              </div>
+            </div>
 
-    <section class="wk-card wk-mb-6">
-      <div border-b pb-4 mb-4>
-        <h2 text-2xl font-bold>Таблицы</h2>
-      </div>
-      <div class="overflow-x-auto">
-        <table w-full border-collapse text-sm>
-          <thead>
-            <tr>
-              <th>Товар</th>
-              <th>Количество</th>
-              <th>Статус</th>
-              <th>Действия</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Товар А</td>
-              <td>150</td>
-              <td><span class="wk-badge wk-badge-success">В наличии</span></td>
-              <td>
-                <button class="px-3 py-1 text-sm rounded-lg font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700">Редактировать</button>
-              </td>
-            </tr>
-            <tr>
-              <td>Товар Б</td>
-              <td>5</td>
-              <td><span class="wk-badge wk-badge-warning">Мало осталось</span></td>
-              <td>
-                <button class="px-3 py-1 text-sm rounded-lg font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700">Редактировать</button>
-              </td>
-            </tr>
-            <tr>
-              <td>Товар В</td>
-              <td>0</td>
-              <td><span class="wk-badge wk-badge-danger">Нет в наличии</span></td>
-              <td>
-                <button class="px-3 py-1 text-sm rounded-lg font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700">Редактировать</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section bg-white rounded-lg shadow-md p-6>
-      <div border-b pb-4 mb-4>
-        <h2 text-2xl font-bold>Компоненты обратной связи</h2>
-      </div>
-      <div class="wk-grid wk-grid-cols-1 wk-gap-4">
-        <div class="wk-alert wk-alert-success">
-          <strong>Успех!</strong> Ваша операция завершена успешно.
-        </div>
-        
-        <div class="wk-alert wk-alert-error">
-          <strong>Ошибка!</strong> Что-то пошло не так. Пожалуйста, попробуйте снова.
-        </div>
-        
-        <div class="wk-alert wk-alert-warning">
-          <strong>Внимание!</strong> Это действие нельзя отменить.
-        </div>
-        
-        <div class="wk-alert wk-alert-info">
-          <strong>Информация:</strong> Ваш отчёт будет готов через несколько минут.
-        </div>
-        
-        <div class="wk-flex wk-gap-4 wk-items-center">
-          <div class="wk-loading">
-            <span animate-spin inline-block w-4 h-4 border-2 border-gray-300 border-t-blue-600 rounded-full></span>
-            Загрузка данных...
+            <div class="kit-token-grid">
+              <div class="kit-token-card">
+                <h3 class="kit-token-card__title">Движение</h3>
+                <div class="kit-token-row"><span>Выход</span><code>--ease-out</code></div>
+                <div class="kit-token-row"><span>Пружина</span><code>--ease-spring</code></div>
+                <div class="kit-token-row"><span>Мягкая</span><code>--ease-soft</code></div>
+                <div class="kit-token-row"><span>Длительности</span><code>--dur-1 … 4</code></div>
+                <div class="kit-ease-preview" aria-hidden="true"></div>
+              </div>
+              <div class="kit-token-card">
+                <h3 class="kit-token-card__title">Радиусы и тени</h3>
+                <div class="kit-token-row"><span>Малый / базовый</span><code>--radius-sm, --radius</code></div>
+                <div class="kit-token-row"><span>Средний / большой</span><code>--radius-md, --radius-lg</code></div>
+                <div class="kit-token-row"><span>Тени</span><code>--shadow-sm … --shadow-lg</code></div>
+                <div class="wk-flex wk-gap-3 wk-mt-4">
+                  <span class="wk-card wk-p-4" style="box-shadow:var(--shadow-sm)">sm</span>
+                  <span class="wk-card wk-p-4" style="box-shadow:var(--shadow-md)">md</span>
+                  <span class="wk-card wk-p-4" style="box-shadow:var(--shadow-lg)">lg</span>
+                </div>
+              </div>
+              <div class="kit-token-card">
+                <h3 class="kit-token-card__title">Шрифт и сетка</h3>
+                <div class="kit-token-row"><span>Семейство</span><code>--wk-font · Noto Sans</code></div>
+                <div class="kit-token-row"><span>Насыщенность</span><code>100 … 900</code></div>
+                <div class="kit-token-row"><span>Рабочая область</span><code>--wk-sidebar-w · 256px</code></div>
+                <div class="kit-token-row"><span>Верхняя панель</span><code>--wk-topbar-h · 76px</code></div>
+              </div>
+            </div>
           </div>
-          
-          <div class="flex gap-2">
-            <span class="wk-badge wk-badge-primary">Новый</span>
-            <span class="wk-badge wk-badge-success">Завершено</span>
-            <span class="wk-badge wk-badge-warning">В ожидании</span>
-            <span class="wk-badge wk-badge-danger">Ошибка</span>
-          </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-  </div>
+        <!-- 02 Типографика -->
+        <section class="kit-section" id="typography" aria-labelledby="typographyTitle">
+          <div class="kit-section__head">
+            <span class="kit-section__num" aria-hidden="true">02</span>
+            <div>
+              <h2 class="kit-section__title" id="typographyTitle">Типографика</h2>
+              <p class="kit-section__desc">Один вариативный шрифт Noto Sans для всех начертаний. Заголовки — плотный трекинг, числа — табличные цифры.</p>
+            </div>
+          </div>
+
+          <div class="wk-card">
+            <div class="kit-type-list">
+              <div class="kit-type-row">
+                <p class="kit-display">Управление складом без лишнего шума</p>
+                <span class="kit-type-row__meta">Display · 800 · clamp(1.8–2.5rem)</span>
+              </div>
+              <div class="kit-type-row">
+                <h3 class="kit-h2-demo">Заголовок раздела</h3>
+                <span class="kit-type-row__meta">H2 · 700 · 1.5rem</span>
+              </div>
+              <div class="kit-type-row">
+                <h4 class="kit-h3-demo">Заголовок карточки</h4>
+                <span class="kit-type-row__meta">H3 · 700 · 1.15rem</span>
+              </div>
+              <div class="kit-type-row">
+                <p class="kit-body-demo">Основной текст интерфейса. Используется для описаний, подсказок и содержимого карточек; оптимальная длина строки — до 65 символов.</p>
+                <span class="kit-type-row__meta">Body · 400 · 0.95rem / 1.65</span>
+              </div>
+              <div class="kit-type-row">
+                <p class="wk-text-muted">Второстепенный текст и пояснения к полям формы.</p>
+                <span class="kit-type-row__meta">Muted · --wk-text-muted</span>
+              </div>
+              <div class="kit-type-row">
+                <span class="wk-overline">Чертёж склада</span>
+                <span class="kit-type-row__meta">Overline · 700 · uppercase</span>
+              </div>
+              <div class="kit-type-row">
+                <span class="kit-num-demo">1 248 / 12 500 / 98,4%</span>
+                <span class="kit-type-row__meta">Tabular nums · 700</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 Кнопки -->
+        <section class="kit-section" id="buttons" aria-labelledby="buttonsTitle">
+          <div class="kit-section__head">
+            <span class="kit-section__num" aria-hidden="true">03</span>
+            <div>
+              <h2 class="kit-section__title" id="buttonsTitle">Кнопки</h2>
+              <p class="kit-section__desc">Базовый класс <span class="kit-inline-code">.wk-btn</span> и модификаторы действия, размера и состояния. Иконка слева наследует цвет текста.</p>
+            </div>
+          </div>
+
+          <div class="wk-card">
+            <div class="kit-demo">
+              <span class="kit-demo__label">Действия</span>
+              <button class="wk-btn wk-btn-primary" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+                Основная
+              </button>
+              <button class="wk-btn wk-btn-secondary" type="button">Вторичная</button>
+              <button class="wk-btn wk-btn-outline" type="button">Контурная</button>
+              <button class="wk-btn wk-btn-ghost" type="button">Призрачная</button>
+              <button class="wk-btn wk-btn-danger" type="button">Опасная</button>
+              <button class="wk-btn wk-btn-primary" type="button" disabled>Недоступна</button>
+            </div>
+            <div class="kit-demo">
+              <span class="kit-demo__label">Размеры и загрузка</span>
+              <button class="wk-btn wk-btn-primary wk-btn-xs" type="button">XS</button>
+              <button class="wk-btn wk-btn-primary wk-btn-sm" type="button">Small</button>
+              <button class="wk-btn wk-btn-primary" type="button">Base</button>
+              <button class="wk-btn wk-btn-primary wk-btn-lg" type="button">Large</button>
+              <button class="wk-btn wk-btn-primary" type="button" disabled>
+                <span class="wk-loading-spinner" aria-hidden="true"></span>
+                Загрузка…
+              </button>
+            </div>
+            <div class="kit-demo">
+              <span class="kit-demo__label">Иконочные кнопки</span>
+              <button class="wk-icon-btn" type="button" aria-label="Редактировать" title="Редактировать">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+              </button>
+              <button class="wk-icon-btn wk-icon-btn--danger" type="button" aria-label="Удалить" title="Удалить">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+              <button class="wk-icon-btn wk-icon-btn--sm" type="button" aria-label="Редактировать (малая)" title="Редактировать">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+              </button>
+              <button class="wk-icon-btn wk-icon-btn--sm wk-icon-btn--danger" type="button" aria-label="Удалить (малая)" title="Удалить">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+              <span class="wk-text-muted wk-text-xs">— фокус-кольцо: 2px accent</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 Карточки -->
+        <section class="kit-section" id="cards" aria-labelledby="cardsTitle">
+          <div class="kit-section__head">
+            <span class="kit-section__num" aria-hidden="true">04</span>
+            <div>
+              <h2 class="kit-section__title" id="cardsTitle">Карточки и KPI</h2>
+              <p class="kit-section__desc">Карточка <span class="kit-inline-code">.wk-card</span> — базовая поверхность. Показатели используют <span class="kit-inline-code">.stat-card</span>, панель действий — <span class="kit-inline-code">.wk-toolbar</span>.</p>
+            </div>
+          </div>
+
+          <div class="wk-grid wk-grid-cols-1 wk-grid-cols-md-3 wk-mb-6">
+            <section class="wk-card stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Товаров всего</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+                </span>
+              </div>
+              <div class="stat-value">1 248</div>
+              <div class="stat-hint">Позиций в каталоге склада</div>
+            </section>
+            <section class="wk-card stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Проводок сегодня</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h14"/><path d="m15 4 3 3-3 3"/><path d="M20 17H6"/><path d="m9 14-3 3 3 3"/></svg>
+                </span>
+              </div>
+              <div class="stat-value">37</div>
+              <div class="stat-hint">Операций прихода и расхода</div>
+            </section>
+            <section class="wk-card stat-card stat-card--accent">
+              <div class="stat-top">
+                <span class="stat-label">Последняя активность</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+              </div>
+              <div class="stat-value stat-value--date">24/12/2026 14:05</div>
+              <div class="stat-hint">Время последней операции</div>
+            </section>
+          </div>
+
+          <div class="wk-card wk-toolbar wk-mb-6">
+            <div class="wk-toolbar-lead">
+              <span class="wk-overline">Каталог</span>
+              <p class="wk-toolbar-text">Управление товарами и остатками на складе</p>
+            </div>
+            <div class="wk-toolbar-group">
+              <button class="wk-btn wk-btn-primary" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+                Создать товар
+              </button>
+              <button class="wk-btn wk-btn-secondary" type="button">Обновить</button>
+            </div>
+          </div>
+
+          <div class="wk-grid wk-grid-cols-1 wk-grid-cols-md-2">
+            <div class="wk-card">
+              <div class="wk-card-header">
+                <div>
+                  <h3 class="wk-card-title">Обычная карточка</h3>
+                  <p class="wk-card-subtitle">Заголовок, подзаголовок и содержимое</p>
+                </div>
+              </div>
+              <p class="wk-card-body wk-mb-0">Карточки группируют связанные данные и действия. Не вкладывайте карточку в карточку без необходимости — используйте разделители и <span class="kit-inline-code">--wk-surface-2</span>.</p>
+            </div>
+            <div class="wk-card">
+              <div class="wk-card-header">
+                <div>
+                  <h3 class="wk-card-title">Пустое состояние</h3>
+                  <p class="wk-card-subtitle">Когда данных ещё нет</p>
+                </div>
+              </div>
+              <div class="empty-state wk-p-0">
+                <div class="empty-state__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/></svg>
+                </div>
+                <h4 class="empty-state__title">Нет поставщиков</h4>
+                <p class="empty-state__text">Добавьте первого поставщика, нажав на кнопку</p>
+                <button class="wk-btn wk-btn-primary" type="button">Добавить поставщика</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 Формы -->
+        <section class="kit-section" id="forms" aria-labelledby="formsTitle">
+          <div class="kit-section__head">
+            <span class="kit-section__num" aria-hidden="true">05</span>
+            <div>
+              <h2 class="kit-section__title" id="formsTitle">Элементы форм</h2>
+              <p class="kit-section__desc">Поля с видимой подписью, подсказкой и сообщением об ошибке. Фокус подсвечивается мягким кольцом основного цвета.</p>
+            </div>
+          </div>
+
+          <div class="wk-card">
+            <form class="kit-form-demo" onsubmit="return false">
+              <div class="wk-form-group">
+                <label class="wk-form-label" for="kitEmail">Email адрес</label>
+                <input class="wk-form-input" id="kitEmail" type="email" placeholder="user@example.com">
+                <div class="wk-form-help">Мы никогда не передадим почту третьим лицам.</div>
+              </div>
+              <div class="wk-form-group">
+                <label class="wk-form-label" for="kitRole">Роль</label>
+                <select class="wk-form-select" id="kitRole">
+                  <option>Кладовщик</option>
+                  <option>Сотрудник</option>
+                  <option>Наблюдатель</option>
+                </select>
+                <div class="wk-form-help">Определяет доступные разделы.</div>
+              </div>
+              <div class="wk-form-group">
+                <label class="wk-form-label" for="kitDisabled">Неактивное поле</label>
+                <input class="wk-form-input" id="kitDisabled" type="text" value="Неактивное значение" disabled>
+              </div>
+              <div class="wk-form-group">
+                <label class="wk-form-label" for="kitError">Поле с ошибкой</label>
+                <input class="wk-form-input" id="kitError" type="text" value="" aria-invalid="true" aria-describedby="kitErrorHelp" style="border-color:var(--wk-danger)">
+                <div class="wk-form-error" id="kitErrorHelp">Это поле обязательно для заполнения.</div>
+              </div>
+              <div class="wk-form-group kit-form-demo__full">
+                <label class="wk-form-label" for="kitNote">Комментарий</label>
+                <textarea class="wk-form-input" id="kitNote" rows="3" placeholder="Например, причина корректировки остатка"></textarea>
+              </div>
+              <div class="wk-form-group kit-form-demo__full">
+                <label class="wk-flex wk-items-center wk-gap-2" for="kitAgree">
+                  <input class="wk-checkbox" id="kitAgree" type="checkbox">
+                  <span class="wk-text-sm">Подтверждаю массовую операцию</span>
+                </label>
+              </div>
+              <div class="wk-form-actions kit-form-demo__full">
+                <button class="wk-btn wk-btn-secondary" type="reset">Сбросить</button>
+                <button class="wk-btn wk-btn-primary" type="submit">Отправить форму</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 06 Метки -->
+        <section class="kit-section" id="badges" aria-labelledby="badgesTitle">
+          <div class="kit-section__head">
+            <span class="kit-section__num" aria-hidden="true">06</span>
+            <div>
+              <h2 class="kit-section__title" id="badgesTitle">Метки и статусы</h2>
+              <p class="kit-section__desc">Компактные индикаторы статуса и типа операции. Не заменяют текст кнопок и не используются для длинных фраз.</p>
+            </div>
+          </div>
+
+          <div class="wk-card">
+            <div class="kit-demo">
+              <span class="kit-demo__label">Бейджи</span>
+              <span class="wk-badge wk-badge-primary">Новый</span>
+              <span class="wk-badge wk-badge-success">Завершено</span>
+              <span class="wk-badge wk-badge-warning">В ожидании</span>
+              <span class="wk-badge wk-badge-danger">Ошибка</span>
+              <span class="wk-badge wk-badge-neutral">Черновик</span>
+              <span class="wk-count">12</span>
+            </div>
+            <div class="kit-demo">
+              <span class="kit-demo__label">Типы операций и редактируемая ячейка</span>
+              <span class="type in">Приход</span>
+              <span class="type out">Расход</span>
+              <span class="editable-cell" tabindex="0" role="button" title="Нажмите, чтобы изменить">Кабель ВВГнг 3×2,5</span>
+              <span class="wk-text-muted wk-text-xs">contenteditable-ячейки в таблицах получают класс <span class="kit-inline-code">.editable-cell</span></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 07 Таблицы -->
+        <section class="kit-section" id="tables" aria-labelledby="tablesTitle">
+          <div class="kit-section__head">
+            <span class="kit-section__num" aria-hidden="true">07</span>
+            <div>
+              <h2 class="kit-section__title" id="tablesTitle">Таблицы и пагинация</h2>
+              <p class="kit-section__desc">Таблица всегда живёт внутри <span class="kit-inline-code">.table-container</span> с горизонтальной прокруткой на узких экранах. Пагинация — единый компонент <span class="kit-inline-code">formUtils.createPaginationControls</span>.</p>
+            </div>
+          </div>
+
+          <div class="wk-card wk-mb-6">
+            <div class="table-container">
+              <table class="wk-table kit-table-demo">
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Товар</th>
+                    <th scope="col">Остаток</th>
+                    <th scope="col">Статус</th>
+                    <th scope="col">Действия</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>101</td>
+                    <td>Кабель ВВГнг 3×2,5</td>
+                    <td>150</td>
+                    <td><span class="type in">Приход</span></td>
+                    <td>
+                      <div class="wk-row-actions">
+                        <button class="wk-btn wk-btn-primary wk-btn-sm" type="button">+ Приход</button>
+                        <button class="wk-btn wk-btn-secondary wk-btn-sm" type="button">− Расход</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>102</td>
+                    <td>Щит распределительный ЩРН-12</td>
+                    <td>5</td>
+                    <td><span class="type out">Расход</span></td>
+                    <td>
+                      <div class="wk-row-actions">
+                        <button class="wk-btn wk-btn-primary wk-btn-sm" type="button">+ Приход</button>
+                        <button class="wk-btn wk-btn-secondary wk-btn-sm" type="button">− Расход</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>103</td>
+                    <td>Автомат IEK ВА47-29 16А</td>
+                    <td>0</td>
+                    <td><span class="wk-badge wk-badge-warning">Мало осталось</span></td>
+                    <td>
+                      <div class="wk-row-actions">
+                        <button class="wk-btn wk-btn-primary wk-btn-sm" type="button">+ Приход</button>
+                        <button class="wk-btn wk-btn-secondary wk-btn-sm" type="button">− Расход</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="5" class="wk-table-empty">Нет товаров</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <nav class="wk-pagination wk-pagination--between" role="navigation" aria-label="Постраничная навигация (пример)">
+              <div class="wk-pagination__group">
+                <button class="wk-page-btn" type="button" aria-label="Первая страница" disabled>«</button>
+                <button class="wk-page-btn" type="button" aria-label="Предыдущая страница" disabled>‹</button>
+              </div>
+              <div class="wk-pagination__center">
+                <input class="wk-page-slider" type="range" min="1" max="12" value="3" aria-label="Страница">
+                <input class="wk-page-input" type="number" min="1" max="12" value="3" aria-label="Номер страницы">
+                <span class="wk-page-of">из 12</span>
+              </div>
+              <div class="wk-pagination__group">
+                <button class="wk-page-btn" type="button" aria-label="Следующая страница">›</button>
+                <button class="wk-page-btn" type="button" aria-label="Последняя страница">»</button>
+              </div>
+            </nav>
+          </div>
+        </section>
+
+        <!-- 08 Обратная связь -->
+        <section class="kit-section" id="feedback" aria-labelledby="feedbackTitle">
+          <div class="kit-section__head">
+            <span class="kit-section__num" aria-hidden="true">08</span>
+            <div>
+              <h2 class="kit-section__title" id="feedbackTitle">Обратная связь</h2>
+              <p class="kit-section__desc">Алерты для встроенных сообщений, тосты — для коротких уведомлений об операциях, модальные окна — для подтверждений и форм.</p>
+            </div>
+          </div>
+
+          <div class="wk-card wk-mb-6">
+            <div class="wk-grid wk-grid-cols-1 wk-grid-cols-md-2">
+              <div class="wk-alert wk-alert-success wk-mb-0">
+                <strong>Успех!</strong> Операция завершена, остатки обновлены.
+              </div>
+              <div class="wk-alert wk-alert-error wk-mb-0">
+                <strong>Ошибка!</strong> Не удалось сохранить изменения. Попробуйте ещё раз.
+              </div>
+              <div class="wk-alert wk-alert-warning wk-mb-0">
+                <strong>Внимание!</strong> Это действие нельзя отменить.
+              </div>
+              <div class="wk-alert wk-alert-info wk-mb-0">
+                <strong>Информация:</strong> Отчёт формируется в фоновом режиме.
+              </div>
+            </div>
+
+            <div class="kit-demo wk-mt-6">
+              <span class="kit-demo__label">Загрузка</span>
+              <span class="wk-loading">
+                <span class="wk-loading-spinner" aria-hidden="true"></span>
+                Загрузка данных…
+              </span>
+              <span class="wk-loading">
+                <span class="wk-loading-spinner" aria-hidden="true"></span>
+                Синхронизация
+              </span>
+            </div>
+
+            <div class="kit-demo">
+              <span class="kit-demo__label">Тосты (wkUI.toast)</span>
+              <button class="wk-btn wk-btn-secondary wk-btn-sm" type="button" data-demo-toast="success" data-demo-message="Товар успешно добавлен">Успех</button>
+              <button class="wk-btn wk-btn-secondary wk-btn-sm" type="button" data-demo-toast="error" data-demo-message="Не удалось загрузить список поставщиков">Ошибка</button>
+              <button class="wk-btn wk-btn-secondary wk-btn-sm" type="button" data-demo-toast="warning" data-demo-message="Выберите хотя бы один товар">Предупреждение</button>
+              <button class="wk-btn wk-btn-secondary wk-btn-sm" type="button" data-demo-toast="info" data-demo-message="Экспорт начнётся через несколько секунд">Информация</button>
+            </div>
+
+            <div class="kit-demo">
+              <span class="kit-demo__label">Модальное окно</span>
+              <button class="wk-btn wk-btn-primary" type="button" data-demo-modal>Открыть модальное окно</button>
+              <p class="kit-modal-note wk-w-full">Фокус переносится в окно и замыкается внутри него, Esc и клик по подложке закрывают окно, после закрытия фокус возвращается на кнопку.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 09 Графики -->
+        <section class="kit-section" id="charts" aria-labelledby="chartsTitle">
+          <div class="kit-section__head">
+            <span class="kit-section__num" aria-hidden="true">09</span>
+            <div>
+              <h2 class="kit-section__title" id="chartsTitle">Графики</h2>
+              <p class="kit-section__desc">Локальная сборка Chart.js и общая тема из <span class="kit-inline-code">wkUI</span>: шрифт Noto Sans, палитра Blueprint, скруглённые подсказки и отключение анимации при <span class="kit-inline-code">prefers-reduced-motion</span>.</p>
+            </div>
+          </div>
+
+          <div class="wk-card">
+            <div class="kit-chart-grid">
+              <div>
+                <div class="report-card-head">
+                  <div>
+                    <h3 class="wk-card-title">Движение за неделю</h3>
+                    <p class="wk-card-subtitle">Линейный график: приход и расход</p>
+                  </div>
+                </div>
+                <div class="chart-container">
+                  <canvas id="kitLineChart" role="img" aria-label="Пример линейного графика прихода и расхода"></canvas>
+                </div>
+              </div>
+              <div>
+                <div class="report-card-head">
+                  <div>
+                    <h3 class="wk-card-title">Структура расхода</h3>
+                    <p class="wk-card-subtitle">Кольцевая диаграмма по объектам</p>
+                  </div>
+                </div>
+                <div class="chart-container">
+                  <canvas id="kitDoughnutChart" role="img" aria-label="Пример кольцевой диаграммы расхода по объектам"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10 Оболочка -->
+        <section class="kit-section" id="shell" aria-labelledby="shellTitle">
+          <div class="kit-section__head">
+            <span class="kit-section__num" aria-hidden="true">10</span>
+            <div>
+              <h2 class="kit-section__title" id="shellTitle">Оболочка и движение</h2>
+              <p class="kit-section__desc">Навигационный рельс слева, полупрозрачная верхняя панель и рабочая область. На экранах до 1024px меню превращается в выдвижной ящик со затемнением.</p>
+            </div>
+          </div>
+
+          <div class="kit-shell-split">
+            <div class="kit-shell-frame" aria-hidden="true">
+              <div class="kit-shell-rail">
+                <div class="kit-shell-brand"><span>WK</span> Warehouse Keeper</div>
+                <div class="kit-shell-nav">
+                  <span class="is-active">Склад</span>
+                  <span>Проводки</span>
+                  <span>Отчёты</span>
+                  <span>Сотрудники</span>
+                  <span>Поставщики</span>
+                  <span>Объекты</span>
+                  <span>Инструменты</span>
+                </div>
+                <div class="kit-shell-foot">Локальный контур</div>
+              </div>
+              <div class="kit-shell-body">
+                <div class="kit-shell-topbar">
+                  <div>
+                    <small>Warehouse Keeper</small>
+                    <strong>Склад</strong>
+                  </div>
+                  <span class="kit-shell-pill">Выйти</span>
+                </div>
+                <div class="kit-shell-content">
+                  <div class="kit-shell-tile">
+                    <span class="kit-shell-line kit-shell-line--accent"></span>
+                    <span class="kit-shell-line kit-shell-line--short"></span>
+                  </div>
+                  <div class="kit-shell-tile">
+                    <span class="kit-shell-line kit-shell-line--accent"></span>
+                    <span class="kit-shell-line kit-shell-line--short"></span>
+                  </div>
+                  <div class="kit-shell-tile">
+                    <span class="kit-shell-line"></span>
+                    <span class="kit-shell-line"></span>
+                    <span class="kit-shell-line kit-shell-line--short"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="wk-card">
+              <h3 class="wk-card-title wk-mb-3">Каркас страницы</h3>
+              <div class="kit-token-row"><span>Контейнер</span><code>.wk-app</code></div>
+              <div class="kit-token-row"><span>Рельс навигации</span><code>.wk-sidebar · nav.wk-nav a</code></div>
+              <div class="kit-token-row"><span>Рабочая область</span><code>.wk-workspace</code></div>
+              <div class="kit-token-row"><span>Верхняя панель</span><code>.wk-topbar</code></div>
+              <div class="kit-token-row"><span>Контент</span><code>.wk-main</code></div>
+              <div class="kit-token-row"><span>Слои-оверлеи</span><code>#modalRoot · .wk-toast-region</code></div>
+              <h3 class="wk-card-title wk-mt-6 wk-mb-3">Правила движения</h3>
+              <div class="kit-token-row"><span>Появление секций</span><code>[data-reveal] → .is-in</code></div>
+              <div class="kit-token-row"><span>Счётчики KPI</span><code>wkUI.countUp</code></div>
+              <div class="kit-token-row"><span>Появление карточек</span><code>.card-fade-in</code></div>
+              <div class="kit-token-row"><span>Только кривые</span><code>cubic-bezier(…)</code></div>
+              <div class="kit-token-row"><span>Без анимации</span><code>prefers-reduced-motion</code></div>
+              <p class="wk-text-muted wk-text-sm wk-mt-4 wk-mb-0">Откройте <a href="index.html">рабочий экран склада</a>, чтобы увидеть оболочку в действии.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="kit-footer">
+    <div class="wk-container kit-footer__inner">
+      <span>Warehouse Keeper · Blueprint design system · 2026</span>
+      <span><a href="index.html">Склад</a> · <a href="reports.html">Отчёты</a> · <a href="login.html">Вход</a></span>
+    </div>
+  </footer>
+
+  <div id="modalRoot"></div>
+  <div id="notificationContainer" class="wk-toast-region" aria-live="polite"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Toast demo
+      document.querySelectorAll('[data-demo-toast]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (window.wkUI && typeof wkUI.toast === 'function') {
+            wkUI.toast(btn.getAttribute('data-demo-message') || '', btn.getAttribute('data-demo-toast') || 'info');
+          }
+        });
+      });
+
+      // Modal demo
+      var modalTrigger = document.querySelector('[data-demo-modal]');
+      var modalRoot = document.getElementById('modalRoot');
+      if (modalTrigger && modalRoot) {
+        modalTrigger.addEventListener('click', function () {
+          modalRoot.innerHTML = `
+            <div class="modal">
+              <div class="modal-card">
+                <span class="wk-overline">Пример диалога</span>
+                <h3 class="wk-card-title wk-mt-2 wk-mb-2">Подтвердите операцию</h3>
+                <p class="wk-text-muted">Модальные окна управляются из <strong>js/ui.js</strong>: фокус, Esc, подложка и возврат фокуса работают одинаково на всех страницах.</p>
+                <div class="wk-form-group">
+                  <label class="wk-form-label" for="kitModalName">Название объекта</label>
+                  <input class="wk-form-input" id="kitModalName" type="text" placeholder="Например, Склад № 2">
+                </div>
+                <div class="wk-form-actions">
+                  <button type="button" id="demoModalCancel" class="wk-btn wk-btn-secondary">Отмена</button>
+                  <button type="button" id="demoModalSave" class="wk-btn wk-btn-primary">Сохранить</button>
+                </div>
+              </div>
+            </div>
+          `;
+          var cancelBtn = document.getElementById('demoModalCancel');
+          var saveBtn = document.getElementById('demoModalSave');
+          if (cancelBtn) cancelBtn.addEventListener('click', function () { modalRoot.innerHTML = ''; });
+          if (saveBtn) saveBtn.addEventListener('click', function () {
+            modalRoot.innerHTML = '';
+            if (window.wkUI && typeof wkUI.toast === 'function') wkUI.toast('Пример сохранён', 'success');
+          });
+        });
+      }
+
+      // Charts demo
+      if (!window.Chart) return;
+      var palette = (window.wkUI && wkUI.colors) || {
+        success: '#1f7a55', danger: '#c23b3b',
+        chart: ['#1b5b96', '#d18a1f', '#2f8f83', '#c23b3b', '#5b6f9e', '#b37414', '#3f7f5f', '#7d8fa3']
+      };
+
+      var lineCanvas = document.getElementById('kitLineChart');
+      if (lineCanvas) {
+        new Chart(lineCanvas, {
+          type: 'line',
+          data: {
+            labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+            datasets: [
+              {
+                label: 'Приход',
+                data: [42, 58, 36, 74, 61, 28, 15],
+                borderColor: palette.success,
+                backgroundColor: 'rgba(31, 122, 85, 0.12)',
+                tension: 0.35,
+                fill: true,
+                borderWidth: 2,
+                pointRadius: 3,
+                pointHoverRadius: 5
+              },
+              {
+                label: 'Расход',
+                data: [30, 47, 52, 39, 68, 21, 9],
+                borderColor: palette.danger,
+                backgroundColor: 'rgba(194, 59, 59, 0.10)',
+                tension: 0.35,
+                fill: true,
+                borderWidth: 2,
+                pointRadius: 3,
+                pointHoverRadius: 5
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      var donutCanvas = document.getElementById('kitDoughnutChart');
+      if (donutCanvas) {
+        new Chart(donutCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: ['Объект «Север»', 'Объект «Юг»', 'Объект «Восток»', 'Прочие'],
+            datasets: [{
+              data: [38, 27, 21, 14],
+              backgroundColor: palette.chart.slice(0, 4),
+              borderColor: '#ffffff',
+              borderWidth: 2,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { position: 'bottom' }
+            }
+          }
+        });
+      }
+    });
+  </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

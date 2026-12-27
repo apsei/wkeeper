@@ -1,21 +1,17 @@
 import { describe, it, beforeAll, afterAll } from 'vitest'
 import { writeFileSync } from 'node:fs'
 import { api, resetDb, seedRoles, type Roles } from '../helpers'
-import { prisma } from '../../src/prisma'
+import { dbMetrics } from '../../src/db'
 import { seedPerf } from './seed'
 
 let roles: Roles
-let queryCount = 0
-;(prisma as any).$on('query', () => {
-  queryCount++
-})
 
 const rows: Array<{ name: string; queries: number; ms: number; status: number }> = []
 
 beforeAll(async () => {
   await resetDb()
   roles = await seedRoles()
-  await seedPerf(prisma)
+  await seedPerf()
 }, 480000)
 
 afterAll(async () => {
@@ -26,23 +22,22 @@ afterAll(async () => {
 const at = () => ({ Authorization: `Bearer ${roles.adminToken}` })
 
 async function measure(name: string, make: () => Promise<any>) {
-  queryCount = 0
+  dbMetrics.queries = 0
   const t0 = performance.now()
   const r = await make()
   const ms = performance.now() - t0
-  await new Promise((res) => setTimeout(res, 40)) // let query events flush
-  rows.push({ name, queries: queryCount, ms: Math.round(ms), status: r.status })
+  rows.push({ name, queries: dbMetrics.queries, ms: Math.round(ms), status: r.status })
 }
 
 function renderMd(rs: Array<{ name: string; queries: number; ms: number; status: number }>) {
   const out: string[] = []
-  out.push('# Perf baseline — report endpoints')
+  out.push('# Perf baseline - report endpoints')
   out.push('')
   out.push(`Generated: ${new Date().toISOString()}`)
   out.push('')
   out.push('Fixture: 2000 products, 50,000 transactions, 150,000 transaction items (see tests/perf/seed.ts).')
   out.push('')
-  out.push('**No thresholds** — informational only. Query count comes from Prisma `query` events (`WK_PRISMA_QUERY_LOG=1`, `src/prisma.ts`); wall time is measured around the supertest request. Run with `npm run test:perf`.')
+  out.push('**No thresholds** - informational only. Query count comes from the `dbMetrics` counter in `src/db.ts`; wall time is measured around the supertest request. Run with `npm run test:perf`.')
   out.push('')
   out.push('| Endpoint | Queries | Wall time (ms) | Status |')
   out.push('|---|---|---|---|')

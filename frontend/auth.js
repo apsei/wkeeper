@@ -19,7 +19,9 @@
 
     const res = await fetch(input, opts)
 
-    if (res.status === 401 || res.status === 403) {
+    // Only an expired/invalid session logs the user out. A 403 means "forbidden for
+    // this role": keep the session and let the page handle the failed request.
+    if (res.status === 401) {
       removeLocalAuth()
       try {
         if (!window.location.pathname.endsWith('/login.html')) {

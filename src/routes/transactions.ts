@@ -1,586 +1,385 @@
 import { Router } from 'express'
 import type { Request, Response } from 'express'
-import { prisma } from '../prisma'
-import { authorizePermission } from '../middleware/permissions'
+import { one, query, tx } from '../db'
+import { asyncHandler, badRequest } from '../errors'
+import { requireAdmin, requireInventoryWrite } from '../middleware/auth'
+import {
+  asBody,
+  intQuery,
+  isBlank,
+  likePattern,
+  parseDate,
+  parseId,
+  parseOptionalIntInRange,
+  toInt,
+} from '../lib/validate'
+import { createInventoryTransaction } from '../services/inventory'
+import type { InventoryItemInput } from '../services/inventory'
 
 const router = Router()
-router.get('/api/transactions/recent', async (req: Request, res: Response) => {
-  try {
-    const transactions = await prisma.transaction.findMany({
-      take: 5,
-      orderBy: { date: 'desc' },
-      include: {
-        items: {
-          include: { product: { select: { id: true, name: true } } }
-        },
-        worker: { select: { id: true, fullName: true } },
-        supplier: { select: { id: true, name: true } },
-        destination: { select: { id: true, name: true } },
-        author: { select: { id: true, username: true } }
-      }
-    })
+const MAX_INT = 2_147_483_647
+const MAX_ITEMS = 500
 
-    const items = transactions.flatMap(t => 
-      t.items.map(item => ({
-        id: t.id,
-        date: t.date,
-        type: t.type,
-        productId: item.productId,
-        productName: item.productName,
-        delta: item.delta,
-        supplierId: t.supplierId,
-        supplierName: t.supplierName || t.supplier?.name,
-        destinationId: t.destinationId,
-        destinationName: t.destinationName || t.destination?.name,
-        workerId: t.workerId,
-        workerUsername: null,
-        workerName: t.worker?.fullName || null,
-        authorUsername: t.author?.username || null,
-        note: t.note,
-        product: item.product,
-        worker: t.worker,
-        supplier: t.supplier,
-        destination: t.destination
-      }))
-    )
+interface FlatRow {
+  tx_id: number
+  date: Date
+  type: string
+  note: string | null
+  tx_supplier_id: number | null
+  tx_supplier_name: string | null
+  s_name: string | null
+  tx_destination_id: number | null
+  tx_destination_name: string | null
+  d_name: string | null
+  tx_worker_id: number | null
+  ti_product_id: number | null
+  ti_product_name: string
+  ti_delta: number
+  p_id: number | null
+  p_name: string | null
+  w_id: number | null
+  w_full_name: string | null
+  author_username: string | null
+  edit_count: number
+}
 
-    res.json(items)
-  } catch (e) {
-    console.error('failed to fetch recent transactions', e)
-    res.status(500).json({ error: 'failed to fetch recent transactions' })
+const FLAT_SELECT = `
+  SELECT t.id AS tx_id, t.date, t.type, t.note,
+         t."supplierId" AS tx_supplier_id, t."supplierName" AS tx_supplier_name, s.name AS s_name,
+         t."destinationId" AS tx_destination_id, t."destinationName" AS tx_destination_name, d.name AS d_name,
+         t."workerId" AS tx_worker_id,
+         ti."productId" AS ti_product_id, ti."productName" AS ti_product_name, ti.delta AS ti_delta,
+         p.id AS p_id, p.name AS p_name,
+         w.id AS w_id, w."fullName" AS w_full_name,
+         a.username AS author_username,
+         (SELECT count(*)::int FROM "TransactionEdit" te WHERE te."transactionId" = t.id) AS edit_count
+    FROM "transaction" t
+    JOIN "TransactionItem" ti ON ti."transactionId" = t.id
+    LEFT JOIN product p ON p.id = ti."productId"
+    LEFT JOIN worker w ON w.id = t."workerId"
+    LEFT JOIN supplier s ON s.id = t."supplierId"
+    LEFT JOIN location d ON d.id = t."destinationId"
+    LEFT JOIN "User" a ON a.id = t."authorId"
+`
+
+/** Flattens a transaction row to the item-level shape the frontend consumes. */
+function mapFlat(r: FlatRow, includeRefs: boolean) {
+  const row: Record<string, unknown> = {
+    id: r.tx_id,
+    date: r.date,
+    type: r.type,
+    productId: r.ti_product_id,
+    productName: r.ti_product_name,
+    delta: r.ti_delta,
+    supplierId: r.tx_supplier_id,
+    supplierName: r.tx_supplier_name || r.s_name,
+    destinationId: r.tx_destination_id,
+    destinationName: r.tx_destination_name || r.d_name,
+    workerId: r.tx_worker_id,
+    workerUsername: null,
+    workerName: r.w_full_name || null,
+    authorUsername: r.author_username || null,
+    note: r.note,
+    editCount: r.edit_count,
+    product: r.p_id !== null ? { id: r.p_id, name: r.p_name } : null,
+    worker: r.w_id !== null ? { id: r.w_id, fullName: r.w_full_name } : null,
   }
-})
+  if (includeRefs) {
+    row.supplier = r.tx_supplier_id !== null ? { id: r.tx_supplier_id, name: r.s_name } : null
+    row.destination = r.tx_destination_id !== null ? { id: r.tx_destination_id, name: r.d_name } : null
+  }
+  return row
+}
 
-router.get('/api/transactions', async (req: Request, res: Response) => {
+// Latest activity for the dashboard — readable by workers too.
+router.get('/api/transactions/recent', asyncHandler(async (_req: Request, res: Response) => {
+  const rows = await query<FlatRow>(
+    `${FLAT_SELECT}
+       JOIN (
+         SELECT * FROM "transaction" ORDER BY date DESC, id DESC LIMIT 5
+       ) latest ON latest.id = t.id
+      ORDER BY t.date DESC, t.id DESC, ti.id ASC`,
+  )
+  res.json(rows.map((r) => mapFlat(r, true)))
+}))
+
+const MAX_JOURNAL_LIMIT = 500
+
+interface JournalRow {
+  id: number
+  date: Date
+  type: string
+  note: string | null
+  supplierId: number | null
+  supplierName: string | null
+  s_name: string | null
+  destinationId: number | null
+  destinationName: string | null
+  d_name: string | null
+  workerId: number | null
+  w_name: string | null
+  author_username: string | null
+  edit_count: number
+  product_names: string | null
+  total_delta: number
+  items: Array<Record<string, unknown>> | null
+}
+
+// Full transaction journal — admin only. One row per transaction with nested items;
+// filtering, sorting and pagination all happen in SQL before LIMIT, so `total`, pages
+// and page contents are measured in the same unit (transactions).
+router.get('/api/transactions', requireAdmin, asyncHandler(async (req: Request, res: Response) => {
   const sort = String(req.query.sort || 'date_desc')
-  const productId = req.query.productId ? Number(req.query.productId) : undefined
-  const searchProduct = req.query.searchProduct ? String(req.query.searchProduct) : undefined
-  const entityType = req.query.entityType ? String(req.query.entityType) : undefined
-  const entityId = req.query.entityId ? Number(req.query.entityId) : undefined
-  const search = req.query.search ? String(req.query.search) : undefined
-  const page = req.query.page ? Math.max(1, Number(req.query.page)) : 1
-  const limit = req.query.limit ? Math.max(1, Number(req.query.limit)) : 200
+  const searchProduct = isBlank(req.query.searchProduct) ? undefined : String(req.query.searchProduct).trim().slice(0, 200)
+  const entityType = isBlank(req.query.entityType) ? undefined : String(req.query.entityType)
+  const entityId = isBlank(req.query.entityId) ? undefined : parseId(req.query.entityId, 'entityId')
+  const search = isBlank(req.query.search) ? undefined : String(req.query.search).trim().slice(0, 200)
+  const productId = isBlank(req.query.productId) ? undefined : parseId(req.query.productId, 'productId')
+  const page = intQuery(req.query.page, 1, 1, 1_000_000_000)
+  const rawLimit = toInt(Array.isArray(req.query.limit) ? req.query.limit[0] : req.query.limit)
+  const limit = rawLimit !== null && rawLimit > 0 ? Math.min(MAX_JOURNAL_LIMIT, rawLimit) : 200
 
-  const where: any = {}
-  let productFilter: number[] | undefined = undefined
+  const conds: string[] = []
+  const params: unknown[] = []
+  const addParam = (value: unknown): string => {
+    params.push(value)
+    return `$${params.length}`
+  }
 
-  if (productId) {
-    productFilter = [productId]
+  if (productId !== undefined) {
+    conds.push(`EXISTS (SELECT 1 FROM "TransactionItem" fi WHERE fi."transactionId" = t.id AND fi."productId" = ${addParam(productId)})`)
   } else if (searchProduct) {
-    const q = `%${String(searchProduct).replace(/%/g, '\\%')}%`
-    const rows: Array<{ id: number }> = await prisma.$queryRaw`
-      SELECT id FROM product
-      WHERE lower(name) LIKE lower(${q})
-    `
-    productFilter = rows.map(r => r.id)
-    if (productFilter.length === 0) {
-      return res.json({ page, limit, items: [] })
-    }
+    // Match the item snapshot as well as the live product row: hard-deleted products
+    // keep their name on TransactionItem and must stay searchable in history.
+    const sp = addParam(likePattern(searchProduct))
+    conds.push(`EXISTS (
+      SELECT 1 FROM "TransactionItem" fi LEFT JOIN product fp ON fp.id = fi."productId"
+       WHERE fi."transactionId" = t.id
+         AND (fi."productName" ILIKE ${sp} OR fp.name ILIKE ${sp} OR fi."productSku" ILIKE ${sp})
+    )`)
   }
 
-  if (entityType && entityId) {
-    if (entityType === 'product') productFilter = [entityId]
-    if (entityType === 'supplier') where.supplierId = entityId
-    if (entityType === 'destination') where.destinationId = entityId
-    if (entityType === 'worker') where.workerId = entityId
+  if (entityType && entityId !== undefined) {
+    if (entityType === 'product') {
+      conds.push(`EXISTS (SELECT 1 FROM "TransactionItem" fi WHERE fi."transactionId" = t.id AND fi."productId" = ${addParam(entityId)})`)
+    } else if (entityType === 'supplier') {
+      conds.push(`t."supplierId" = ${addParam(entityId)}`)
+    } else if (entityType === 'destination') {
+      conds.push(`t."destinationId" = ${addParam(entityId)}`)
+    } else if (entityType === 'worker') {
+      conds.push(`t."workerId" = ${addParam(entityId)}`)
+    }
   } else if (search) {
-    const like = `%${search.replace(/%/g, '\\%')}%`
-    const [prodIds, supIds, locIds, workerIds] = await Promise.all([
-      prisma.$queryRaw<Array<{id:number}>>`SELECT id FROM product WHERE lower(name) LIKE lower(${like})`,
-      prisma.$queryRaw<Array<{id:number}>>`SELECT id FROM supplier WHERE lower(name) LIKE lower(${like})`,
-      prisma.$queryRaw<Array<{id:number}>>`SELECT id FROM location WHERE lower(name) LIKE lower(${like})`,
-      prisma.$queryRaw<Array<{id:number}>>`SELECT id FROM worker WHERE lower("fullName") LIKE lower(${like})`
-    ])
-    const anyFilter: any[] = []
-    if (prodIds.length) productFilter = prodIds.map(r => r.id)
-    if (supIds.length) anyFilter.push({ supplierId: { in: supIds.map(r=>r.id) } })
-    if (locIds.length) anyFilter.push({ destinationId: { in: locIds.map(r=>r.id) } })
-    if (workerIds.length) anyFilter.push({ workerId: { in: workerIds.map(r=>r.id) } })
-    if (anyFilter.length) {
-      where.OR = anyFilter
-    } else if (!productFilter || productFilter.length === 0) {
-      return res.json({ page, limit, items: [] })
-    }
+    // Search everything the journal row displays. Names come from both the live
+    // directory rows (renamed entities) and the immutable snapshot columns
+    // (deleted entities: hard-deleted products, soft-deleted counterparties and workers).
+    const p = addParam(likePattern(search))
+    conds.push(`(
+      EXISTS (
+        SELECT 1 FROM "TransactionItem" fi LEFT JOIN product fp ON fp.id = fi."productId"
+         WHERE fi."transactionId" = t.id
+           AND (fi."productName" ILIKE ${p} OR fp.name ILIKE ${p} OR fi."productSku" ILIKE ${p})
+      )
+      OR t."supplierName" ILIKE ${p}
+      OR EXISTS (SELECT 1 FROM supplier fs WHERE fs.id = t."supplierId" AND fs.name ILIKE ${p})
+      OR t."destinationName" ILIKE ${p}
+      OR EXISTS (SELECT 1 FROM location fd WHERE fd.id = t."destinationId" AND fd.name ILIKE ${p})
+      OR EXISTS (SELECT 1 FROM worker fw WHERE fw.id = t."workerId" AND fw."fullName" ILIKE ${p})
+      OR EXISTS (SELECT 1 FROM "User" fa WHERE fa.id = t."authorId" AND fa.username ILIKE ${p})
+      OR t.note ILIKE ${p}
+    )`)
   }
 
-  let transactionIds: number[] | undefined = undefined
-  if (productFilter && productFilter.length > 0) {
-    const items = await prisma.transactionItem.findMany({
-      where: { productId: { in: productFilter } },
-      select: { transactionId: true },
-      distinct: ['transactionId']
-    })
-    transactionIds = items.map(i => i.transactionId)
-    if (transactionIds.length === 0) {
-      return res.json({ page, limit, items: [] })
-    }
-    where.id = { in: transactionIds }
+  const whereSql = conds.length > 0 ? `WHERE ${conds.join(' AND ')}` : ''
+  const totalRow = await one<{ total: number }>(
+    `SELECT count(*)::int AS total FROM "transaction" t ${whereSql}`,
+    params,
+  )
+  const total = totalRow?.total ?? 0
+
+  const orderBy: Record<string, string> = {
+    date_asc: 't.date ASC, t.id ASC',
+    date_desc: 't.date DESC, t.id DESC',
+    worker_asc: 'w."fullName" ASC NULLS LAST, t.date DESC, t.id DESC',
+    worker_desc: 'w."fullName" DESC NULLS LAST, t.date DESC, t.id DESC',
+    type_asc: 't.type ASC, t.date DESC, t.id DESC',
+    type_desc: 't.type DESC, t.date DESC, t.id DESC',
+    product_asc: 'tx_agg.names ASC NULLS LAST, t.date DESC, t.id DESC',
+    product_desc: 'tx_agg.names DESC NULLS LAST, t.date DESC, t.id DESC',
+    quantity_asc: 'tx_agg.total ASC, t.date DESC, t.id DESC',
+    quantity_desc: 'tx_agg.total DESC, t.date DESC, t.id DESC',
   }
+  const orderSql = orderBy[sort] ?? orderBy.date_desc
 
-  let orderBy: any = {}
-  switch (sort) {
-    case 'date_asc': orderBy = { date: 'asc' }; break
-    case 'date_desc': orderBy = { date: 'desc' }; break
-    case 'worker_asc': orderBy = { worker: { fullName: 'asc' } }; break
-    case 'worker_desc': orderBy = { worker: { fullName: 'desc' } }; break
-    case 'type_asc': orderBy = { type: 'asc' }; break
-    case 'type_desc': orderBy = { type: 'desc' }; break
-    default: orderBy = { date: 'desc' }
-  }
-
-  // Count total transactions matching filter for pagination
-  const totalTransactions = await prisma.transaction.count({ where })
-
-  const transactions = await prisma.transaction.findMany({
-    where,
-    include: {
-      items: {
-        include: { product: { select: { id: true, name: true } } }
-      },
-      worker: { select: { id: true, fullName: true } },
-      supplier: { select: { id: true, name: true } },
-      destination: { select: { id: true, name: true } },
-      author: { select: { id: true, username: true } }
-    },
-    orderBy,
-    skip: (page - 1) * limit,
-    take: limit
-  })
-
-  const flattenedItems = transactions.flatMap(t => 
-    t.items.map(item => ({
-      id: t.id,
-      date: t.date,
-      type: t.type,
-      productId: item.productId,
-      productName: item.productName,
-      delta: item.delta,
-      supplierId: t.supplierId,
-      supplierName: t.supplierName || t.supplier?.name,
-      destinationId: t.destinationId,
-      destinationName: t.destinationName || t.destination?.name,
-      workerId: t.workerId,
-      workerUsername: null,
-      workerName: t.worker?.fullName || null,
-      authorUsername: t.author?.username || null,
-      note: t.note,
-      product: item.product,
-      worker: t.worker
-    }))
+  const limitParam = addParam(limit)
+  const offsetParam = addParam((page - 1) * limit)
+  const rows = await query<JournalRow>(
+    `SELECT t.id, t.date, t.type, t.note,
+            t."supplierId", t."supplierName", s.name AS s_name,
+            t."destinationId", t."destinationName", d.name AS d_name,
+            t."workerId", w."fullName" AS w_name, a.username AS author_username,
+            (SELECT count(*)::int FROM "TransactionEdit" te WHERE te."transactionId" = t.id) AS edit_count,
+            tx_agg.names AS product_names, tx_agg.total AS total_delta, tx_agg.items
+       FROM "transaction" t
+       LEFT JOIN supplier s ON s.id = t."supplierId"
+       LEFT JOIN location d ON d.id = t."destinationId"
+       LEFT JOIN worker w ON w.id = t."workerId"
+       LEFT JOIN "User" a ON a.id = t."authorId"
+       LEFT JOIN LATERAL (
+         SELECT string_agg(ti."productName", ', ' ORDER BY ti.id) AS names,
+                COALESCE(SUM(ABS(ti.delta)), 0)::int AS total,
+                COALESCE(json_agg(json_build_object(
+                  'id', ti.id,
+                  'productId', ti."productId",
+                  'productName', ti."productName",
+                  'productSku', ti."productSku",
+                  'delta', ti.delta,
+                  'product', CASE WHEN p.id IS NOT NULL THEN json_build_object('id', p.id, 'name', p.name) ELSE NULL END
+                ) ORDER BY ti.id), '[]'::json) AS items
+           FROM "TransactionItem" ti
+           LEFT JOIN product p ON p.id = ti."productId"
+          WHERE ti."transactionId" = t.id
+       ) tx_agg ON true
+       ${whereSql}
+      ORDER BY ${orderSql}
+      LIMIT ${limitParam} OFFSET ${offsetParam}`,
+    params,
   )
 
-  let sortedItems = flattenedItems
-  if (sort === 'product_asc') {
-    sortedItems = flattenedItems.sort((a, b) => (a.productName || '').localeCompare(b.productName || ''))
-  } else if (sort === 'product_desc') {
-    sortedItems = flattenedItems.sort((a, b) => (b.productName || '').localeCompare(a.productName || ''))
-  } else if (sort === 'quantity_asc') {
-    sortedItems = flattenedItems.sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta))
-  } else if (sort === 'quantity_desc') {
-    sortedItems = flattenedItems.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
+  const items = rows.map((r) => ({
+    id: r.id,
+    date: r.date,
+    type: r.type,
+    productName: r.product_names ?? '',
+    delta: r.total_delta,
+    supplierId: r.supplierId,
+    supplierName: r.supplierName || r.s_name,
+    supplier: r.supplierId !== null ? { id: r.supplierId, name: r.s_name } : null,
+    destinationId: r.destinationId,
+    destinationName: r.destinationName || r.d_name,
+    destination: r.destinationId !== null ? { id: r.destinationId, name: r.d_name } : null,
+    workerId: r.workerId,
+    workerName: r.w_name || null,
+    workerUsername: null,
+    worker: r.workerId !== null ? { id: r.workerId, fullName: r.w_name } : null,
+    authorUsername: r.author_username || null,
+    note: r.note,
+    editCount: r.edit_count,
+    items: r.items ?? [],
+  }))
+
+  res.json({ page, limit, total, items })
+}))
+
+interface ParsedInventoryBody {
+  type: 'in' | 'out'
+  items: InventoryItemInput[]
+  supplierId?: number
+  destinationId?: number
+  workerId?: number
+  date?: Date
+  note: string | null
+}
+
+function parseInventoryBody(body: Record<string, unknown>): ParsedInventoryBody {
+  const type = body.type
+  if (type !== 'in' && type !== 'out') throw badRequest('type must be in|out')
+  if (!Array.isArray(body.items) || body.items.length === 0) throw badRequest('items required')
+  if (body.items.length > MAX_ITEMS) throw badRequest(`too many items (max ${MAX_ITEMS})`)
+
+  const items: InventoryItemInput[] = body.items.map((raw) => {
+    const it = asBody(raw)
+    const productId = toInt(it.productId)
+    if (productId === null || productId <= 0) throw badRequest('invalid productId in items')
+    const delta = toInt(it.delta)
+    if (delta === null || delta <= 0) throw badRequest('each delta must be positive integer')
+    return { productId, delta }
+  })
+
+  return {
+    type,
+    items,
+    supplierId: parseOptionalIntInRange(body.supplierId, 'supplierId', 1, MAX_INT),
+    destinationId: parseOptionalIntInRange(body.destinationId, 'destinationId', 1, MAX_INT),
+    workerId: parseOptionalIntInRange(body.workerId, 'workerId', 1, MAX_INT),
+    date: parseDate(body.date, 'date'),
+    note: body.note === undefined || body.note === null ? null : String(body.note),
+  }
+}
+
+/** Shared handler: both POST /api/transactions and /bulk-adjust create a приход/расход. */
+async function handleCreateTransaction(req: Request, res: Response) {
+  const input = parseInventoryBody(asBody(req.body))
+  const result = await tx((client) =>
+    createInventoryTransaction(client, { ...input, authorId: req.dbUser?.id ?? null }),
+  )
+  res.json({ transaction: result.transaction, items: result.items })
+}
+
+// Workers + admins: приход/расход.
+router.post('/api/transactions/bulk-adjust', requireInventoryWrite, asyncHandler(handleCreateTransaction))
+router.post('/api/transactions', requireInventoryWrite, asyncHandler(handleCreateTransaction))
+
+// Note edits are admin-only and recorded as their own TransactionEdit entity.
+router.patch('/api/transactions/:id', requireAdmin, asyncHandler(async (req: Request, res: Response) => {
+  const id = parseId(req.params.id)
+  const body = asBody(req.body)
+
+  let note: string | null
+  if (body.note === undefined || body.note === null) {
+    note = null
+  } else if (typeof body.note !== 'string') {
+    throw badRequest('note must be a string or null')
+  } else {
+    if (body.note.length > 2000) throw badRequest('note is too long (max 2000)')
+    note = body.note
   }
 
-  res.json({ page, limit, total: totalTransactions, items: sortedItems })
-})
+  const updated = await tx(async (client) => {
+    const current = await client.query<{ id: number; note: string | null }>(
+      'SELECT id, note FROM "transaction" WHERE id = $1 FOR UPDATE',
+      [id],
+    )
+    if (!current.rows[0]) return null
+    const oldNote = current.rows[0].note
 
-router.patch('/api/transactions/:id', async (req: Request, res: Response) => {
-  const id = Number(req.params.id)
-  const { note } = req.body
-  try {
-    const t = await prisma.transaction.update({ where: { id }, data: { note: note ?? null } })
-    res.json(t)
-  } catch (e) {
-    res.status(400).json({ error: 'failed to update note' })
-  }
-})
-
-router.post('/api/transactions/bulk-adjust', authorizePermission('inventory:transact'), async (req: Request, res: Response) => {
-  const { type, items, supplierId, destinationId, workerId, date, note } = req.body;
-  if (!['in', 'out'].includes(type)) return res.status(400).json({ error: 'type must be in|out' });
-  if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ error: 'items required' });
-
-  const parsedItems = items.map((it: any) => ({
-    productId: Number(it.productId),
-    delta: Number(it.delta)
-  }));
-
-  for (const it of parsedItems) {
-    if (!Number.isInteger(it.productId) || it.productId <= 0) return res.status(400).json({ error: 'invalid productId in items' });
-    if (!Number.isInteger(it.delta) || it.delta <= 0) return res.status(400).json({ error: 'each delta must be positive integer' });
-  }
-
-  try {
-    const result = await prisma.$transaction(async (tx) => {
-      const productIds = Array.from(new Set(parsedItems.map(p => p.productId)));
-      const products = await tx.product.findMany({ where: { id: { in: productIds } } });
-      const prodMap: Record<number, any> = {};
-      products.forEach(p => prodMap[p.id] = p);
-
-      for (const id of productIds) {
-        if (!prodMap[id]) throw new Error(`product not found: ${id}`);
-      }
-
-      let supplierName: string | undefined = undefined;
-      let destinationName: string | undefined = undefined;
-      if (supplierId) {
-        const s = await tx.supplier.findUnique({ where: { id: Number(supplierId) } });
-        if (!s) throw new Error('supplier not found');
-        supplierName = s.name;
-      }
-      if (destinationId) {
-        const d = await tx.location.findUnique({ where: { id: Number(destinationId) } });
-        if (!d) throw new Error('destination not found');
-        destinationName = d.name;
-      }
-      if (workerId) {
-        const w = await tx.worker.findUnique({ where: { id: Number(workerId) } });
-        if (!w) throw new Error('worker not found');
-      }
-
-      const deltasPerProduct: Record<number, number> = {};
-      parsedItems.forEach(it => {
-        const sign = type === 'out' ? -Math.abs(it.delta) : Math.abs(it.delta);
-        deltasPerProduct[it.productId] = (deltasPerProduct[it.productId] || 0) + sign;
-      });
-
-      // We'll rely on atomic increments when applying changes below; initial checks were done
-
-      const authUser = (req as any).authUser
-      const tData: any = {
-        type,
-        date: date ? new Date(date) : undefined,
-        supplierName,
-        destinationName,
-        supplierId: supplierId ? Number(supplierId) : undefined,
-        destinationId: destinationId ? Number(destinationId) : undefined,
-        workerId: workerId ? Number(workerId) : undefined,
-        note: note ? String(note).trim() : undefined,
-        authorId: authUser?.id ? Number(authUser.id) : undefined
-      };
-      const t = await tx.transaction.create({ data: tData });
-
-      const createdItems: any[] = [];
-      for (const it of parsedItems) {
-        const product = prodMap[it.productId];
-        const numericDelta = type === 'out' ? -Math.abs(it.delta) : Math.abs(it.delta);
-        
-        const item = await tx.transactionItem.create({
-          data: {
-            transactionId: t.id,
-            productId: product.id,
-            productName: product.name,
-            productSku: product.sku,
-            delta: numericDelta
-          }
-        });
-        createdItems.push(item);
-      }
-
-      for (const pidStr of Object.keys(deltasPerProduct)) {
-        const pid = Number(pidStr);
-        const totalDelta = deltasPerProduct[pid];
-        const updated = await tx.product.update({
-          where: { id: pid },
-          data: { quantity: { increment: totalDelta } },
-          select: { quantity: true, name: true }
-        });
-        if (updated.quantity < 0) throw new Error(`not enough stock for product ${updated.name} (ID: ${pid})`);
-        if (updated.quantity > 65535) throw new Error(`exceeds max stock 65535 for product ${updated.name} (ID: ${pid})`);
-      }
-
-      return { transaction: t, items: createdItems };
-    });
-
-    res.json(result);
-  } catch (err: any) {
-    console.error('bulk-adjust error', err);
-    if (err.message && err.message.startsWith('not enough')) {
-      return res.status(400).json({ error: err.message });
+    const result = await client.query(
+      'UPDATE "transaction" SET note = $2 WHERE id = $1 RETURNING *',
+      [id, note],
+    )
+    if ((oldNote ?? null) !== note) {
+      await client.query(
+        `INSERT INTO "TransactionEdit" ("transactionId", "userId", username, action, "beforeData", "afterData")
+         VALUES ($1, $2, $3, 'note', $4::jsonb, $5::jsonb)`,
+        [
+          id,
+          req.dbUser?.id ?? null,
+          req.dbUser?.username ?? null,
+          JSON.stringify({ note: oldNote }),
+          JSON.stringify({ note }),
+        ],
+      )
     }
-    if (err.message && err.message.startsWith('exceeds')) {
-      return res.status(400).json({ error: err.message });
-    }
-    if (err.message && err.message.startsWith('product not found')) {
-      return res.status(404).json({ error: err.message });
-    }
-    if (err.message && (err.message.includes('supplier not found') || err.message.includes('destination not found') || err.message.includes('worker not found'))) {
-      return res.status(404).json({ error: err.message });
-    }
-    res.status(500).json({ error: 'failed to perform bulk adjust' });
-  }
-});
+    return result.rows[0]
+  })
 
-router.post('/api/transactions', authorizePermission('inventory:transact'), async (req: Request, res: Response) => {
-  const { type, items, supplierId, destinationId, workerId, date, note } = req.body;
-  if (!['in', 'out'].includes(type)) return res.status(400).json({ error: 'type must be in|out' });
-  if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ error: 'items required' });
+  if (!updated) return res.status(404).json({ error: 'transaction not found' })
+  res.json(updated)
+}))
 
-  const parsedItems = items.map((it: any) => ({
-    productId: Number(it.productId),
-    delta: Number(it.delta)
-  }));
+router.get('/api/transactions/:id/edits', requireAdmin, asyncHandler(async (req: Request, res: Response) => {
+  const id = parseId(req.params.id)
+  const transaction = await one<{ id: number }>('SELECT id FROM "transaction" WHERE id = $1', [id])
+  if (!transaction) return res.status(404).json({ error: 'transaction not found' })
 
-  for (const it of parsedItems) {
-    if (!Number.isInteger(it.productId) || it.productId <= 0) return res.status(400).json({ error: 'invalid productId in items' });
-    if (!Number.isInteger(it.delta) || it.delta <= 0) return res.status(400).json({ error: 'each delta must be positive integer' });
-  }
-
-  try {
-    const result = await prisma.$transaction(async (tx) => {
-      const productIds = Array.from(new Set(parsedItems.map(p => p.productId)));
-      const products = await tx.product.findMany({ where: { id: { in: productIds } } });
-      const prodMap: Record<number, any> = {};
-      products.forEach(p => prodMap[p.id] = p);
-
-      for (const id of productIds) {
-        if (!prodMap[id]) throw new Error(`product not found: ${id}`);
-      }
-
-      let supplierName: string | undefined = undefined;
-      let destinationName: string | undefined = undefined;
-      if (supplierId) {
-        const s = await tx.supplier.findUnique({ where: { id: Number(supplierId) } });
-        if (!s) throw new Error('supplier not found');
-        supplierName = s.name;
-      }
-      if (destinationId) {
-        const d = await tx.location.findUnique({ where: { id: Number(destinationId) } });
-        if (!d) throw new Error('destination not found');
-        destinationName = d.name;
-      }
-      if (workerId) {
-        const w = await tx.worker.findUnique({ where: { id: Number(workerId) } });
-        if (!w) throw new Error('worker not found');
-      }
-
-      const deltasPerProduct: Record<number, number> = {};
-      parsedItems.forEach(it => {
-        const sign = type === 'out' ? -Math.abs(it.delta) : Math.abs(it.delta);
-        deltasPerProduct[it.productId] = (deltasPerProduct[it.productId] || 0) + sign;
-      });
-
-      for (const pidStr of Object.keys(deltasPerProduct)) {
-        const pid = Number(pidStr);
-        const p = prodMap[pid];
-        const newQty = p.quantity + deltasPerProduct[pid];
-        if (newQty < 0) throw new Error(`not enough stock for product ${p.name} (ID: ${pid})`);
-        if (newQty > 65535) throw new Error(`exceeds max stock 65535 for product ${p.name} (ID: ${pid})`);
-      }
-
-      const authUser = (req as any).authUser
-      const tData: any = {
-        type,
-        date: date ? new Date(date) : undefined,
-        supplierName,
-        destinationName,
-        supplierId: supplierId ? Number(supplierId) : undefined,
-        destinationId: destinationId ? Number(destinationId) : undefined,
-        workerId: workerId ? Number(workerId) : undefined,
-        note: note ? String(note).trim() : undefined,
-        authorId: authUser?.id ? Number(authUser.id) : undefined
-      };
-      const t = await tx.transaction.create({ data: tData });
-
-      const createdItems: any[] = [];
-      for (const it of parsedItems) {
-        const product = prodMap[it.productId];
-        const numericDelta = type === 'out' ? -Math.abs(it.delta) : Math.abs(it.delta);
-        
-        const item = await tx.transactionItem.create({
-          data: {
-            transactionId: t.id,
-            productId: product.id,
-            productName: product.name,
-            productSku: product.sku,
-            delta: numericDelta
-          }
-        });
-        createdItems.push(item);
-      }
-
-      for (const pidStr of Object.keys(deltasPerProduct)) {
-        const pid = Number(pidStr);
-        const totalDelta = deltasPerProduct[pid];
-        const updated = await tx.product.update({
-          where: { id: pid },
-          data: { quantity: { increment: totalDelta } },
-          select: { quantity: true, name: true }
-        });
-        if (updated.quantity < 0) throw new Error(`not enough stock for product ${updated.name} (ID: ${pid})`);
-        if (updated.quantity > 65535) throw new Error(`exceeds max stock 65535 for product ${updated.name} (ID: ${pid})`);
-      }
-
-      return { transaction: t, items: createdItems };
-    });
-
-    res.json(result);
-  } catch (err: any) {
-    console.error('create transaction error', err);
-    if (err.message && err.message.startsWith('not enough')) {
-      return res.status(400).json({ error: err.message });
-    }
-    if (err.message && err.message.startsWith('exceeds')) {
-      return res.status(400).json({ error: err.message });
-    }
-    if (err.message && err.message.startsWith('product not found')) {
-      return res.status(404).json({ error: err.message });
-    }
-    if (err.message && (err.message.includes('supplier not found') || err.message.includes('destination not found') || err.message.includes('worker not found'))) {
-      return res.status(404).json({ error: err.message });
-    }
-    res.status(500).json({ error: 'failed to create transaction' });
-  }
-});
-
-router.post('/api/transactions/:id/items', async (req: Request, res: Response) => {
-  const transactionId = Number(req.params.id);
-  const { productId, delta } = req.body;
-
-  try {
-    const t = await prisma.transaction.findUnique({ where: { id: transactionId } });
-    if (!t) return res.status(404).json({ error: 'transaction not found' });
-
-    const product = await prisma.product.findUnique({ where: { id: Number(productId) } });
-    if (!product) return res.status(404).json({ error: 'product not found' });
-
-    const rawDelta = Number(delta);
-    if (!Number.isInteger(rawDelta) || rawDelta <= 0) {
-      return res.status(400).json({ error: 'delta must be positive integer' });
-    }
-
-    const numericDelta = t.type === 'out' ? -Math.abs(rawDelta) : Math.abs(rawDelta);
-    
-    if (t.type === 'out' && product.quantity + numericDelta < 0) {
-      return res.status(400).json({ error: 'not enough stock' });
-    }
-    if (t.type === 'in' && product.quantity + numericDelta > 65535) {
-      return res.status(400).json({ error: 'exceeds max stock 65535' });
-    }
-
-    const result = await prisma.$transaction(async (tx) => {
-      const item = await tx.transactionItem.create({
-        data: {
-          transactionId,
-          productId: product.id,
-          productName: product.name,
-          productSku: product.sku,
-          delta: numericDelta
-        }
-      });
-
-      const updated = await tx.product.update({
-        where: { id: product.id },
-        data: { quantity: { increment: numericDelta } },
-        select: { quantity: true, name: true }
-      });
-
-      if (updated.quantity < 0) throw new Error('not enough stock')
-      if (updated.quantity > 65535) throw new Error('exceeds max stock 65535')
-
-      return item;
-    });
-
-    res.json(result);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'internal error' });
-  }
-});
-
-router.delete('/api/transactions/:id/items/:itemId', async (req: Request, res: Response) => {
-  const transactionId = Number(req.params.id);
-  const itemId = Number(req.params.itemId);
-
-  try {
-    const item = await prisma.transactionItem.findUnique({
-      where: { id: itemId },
-      include: { transaction: true, product: true }
-    });
-
-    if (!item) return res.status(404).json({ error: 'item not found' });
-    if (item.transactionId !== transactionId) {
-      return res.status(400).json({ error: 'item does not belong to this transaction' });
-    }
-
-    const result = await prisma.$transaction(async (tx) => {
-      if (item.product && item.delta !== 0) {
-        const updated = await tx.product.update({
-          where: { id: item.product.id },
-          data: { quantity: { increment: -item.delta } },
-          select: { quantity: true, name: true }
-        });
-        if (updated.quantity < 0) throw new Error('resulting quantity negative')
-        if (updated.quantity > 65535) throw new Error('exceeds max stock 65535')
-      }
-
-      const deleted = await tx.transactionItem.delete({ where: { id: itemId } });
-
-      return deleted;
-    });
-
-    res.json(result);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'internal error' });
-  }
-});
-
-router.patch('/api/transactions/:id/items/:itemId', async (req: Request, res: Response) => {
-  const transactionId = Number(req.params.id);
-  const itemId = Number(req.params.itemId);
-  const { delta } = req.body;
-
-  try {
-    const item = await prisma.transactionItem.findUnique({
-      where: { id: itemId },
-      include: { transaction: true, product: true }
-    });
-
-    if (!item) return res.status(404).json({ error: 'item not found' });
-    if (item.transactionId !== transactionId) {
-      return res.status(400).json({ error: 'item does not belong to this transaction' });
-    }
-
-    const rawDelta = Number(delta);
-    if (!Number.isInteger(rawDelta) || rawDelta <= 0) {
-      return res.status(400).json({ error: 'delta must be positive integer' });
-    }
-
-    const numericDelta = item.transaction.type === 'out' ? -Math.abs(rawDelta) : Math.abs(rawDelta);
-    const oldDelta = item.delta;
-    const diff = numericDelta - oldDelta;
-
-    if (item.product) {
-      const newQty = item.product.quantity + diff;
-      if (newQty < 0) return res.status(400).json({ error: 'not enough stock' });
-      if (newQty > 65535) return res.status(400).json({ error: 'exceeds max stock' });
-    }
-
-    const result = await prisma.$transaction(async (tx) => {
-      // re-load the transaction item inside the transaction to avoid races
-      const cur = await tx.transactionItem.findUnique({ where: { id: itemId }, include: { product: true, transaction: true } });
-      if (!cur) throw new Error('item not found')
-
-      const actualDiff = numericDelta - cur.delta;
-      if (cur.product) {
-        const updated = await tx.product.update({
-          where: { id: cur.product.id },
-          data: { quantity: { increment: actualDiff } },
-          select: { quantity: true, name: true }
-        });
-        if (updated.quantity < 0) throw new Error('not enough stock')
-        if (updated.quantity > 65535) throw new Error('exceeds max stock 65535')
-      }
-
-      const updatedItem = await tx.transactionItem.update({ where: { id: itemId }, data: { delta: numericDelta } });
-      return updatedItem;
-    });
-
-    res.json(result);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'internal error' });
-  }
-});
+  const edits = await query(
+    `SELECT id, "transactionId", "userId", username, action, "beforeData", "afterData", "editedAt"
+       FROM "TransactionEdit"
+      WHERE "transactionId" = $1
+      ORDER BY id`,
+    [id],
+  )
+  res.json(edits)
+}))
 
 export { router as transactionsRouter }

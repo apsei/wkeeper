@@ -1,4 +1,7 @@
-﻿# Warehouse Keeper (`wkeeper`) — Security / Quality / Performance Audit
+﻿# Warehouse Keeper (`wkeeper`) - Security / Quality / Performance Audit
+
+> Historical: this audit predates the route split and the pg migration (it references the old single-file `src/server.ts`).
+> Current backend state and what was fixed in batches 1–3: see [`docs/backend-refactor.md`](./backend-refactor.md).
 
 Read-only audit. No source files were modified; this document is the only artifact created. Every finding carries file:line and a code snippet; anything uncertain is marked `suspected` or moved to "Questions for the owner". `npm audit` and `tsc --noEmit` could not be run (no `node_modules`, no network); `git` is unavailable (no `.git` directory).
 

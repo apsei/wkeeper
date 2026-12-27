@@ -20,10 +20,6 @@ exports[`route manifest (must stay identical across refactors) > has the committ
   },
   {
     "method": "DELETE",
-    "path": "/api/transactions/:id/items/:itemId",
-  },
-  {
-    "method": "DELETE",
     "path": "/api/workers/:id",
   },
   {
@@ -45,6 +41,10 @@ exports[`route manifest (must stay identical across refactors) > has the committ
   {
     "method": "GET",
     "path": "/api/reports/destination-stats",
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/entity",
   },
   {
     "method": "GET",
@@ -96,6 +96,10 @@ exports[`route manifest (must stay identical across refactors) > has the committ
   },
   {
     "method": "GET",
+    "path": "/api/transactions/:id/edits",
+  },
+  {
+    "method": "GET",
     "path": "/api/transactions/recent",
   },
   {
@@ -121,10 +125,6 @@ exports[`route manifest (must stay identical across refactors) > has the committ
   {
     "method": "PATCH",
     "path": "/api/transactions/:id",
-  },
-  {
-    "method": "PATCH",
-    "path": "/api/transactions/:id/items/:itemId",
   },
   {
     "method": "PATCH",
@@ -157,10 +157,6 @@ exports[`route manifest (must stay identical across refactors) > has the committ
   {
     "method": "POST",
     "path": "/api/transactions",
-  },
-  {
-    "method": "POST",
-    "path": "/api/transactions/:id/items",
   },
   {
     "method": "POST",

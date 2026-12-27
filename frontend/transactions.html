@@ -4,96 +4,159 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Проводки</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles/ui-kit.css">
   <link rel="stylesheet" href="styles/pages/transactions.css">
+  <script src="js/ui.js" defer></script>
+  <script src="js/list-search.js" defer></script>
+  <script src="auth.js"></script>
+  <script src="js/access-guard.js"></script>
 </head>
-<body class="wk-base wk-p-4 md:wk-p-6">
-  <div class="wk-container">
-
-    <header class="wk-page-header">
-      <div>
-        <h1 class="wk-page-title">Проводки</h1>
+<body class="wk-base">
+  <a class="wk-skip-link" href="#wkMain">Перейти к содержимому</a>
+  <div class="wk-app" id="wkApp">
+    <aside class="wk-sidebar" id="wkSidebar" aria-label="Основная навигация">
+      <a class="wk-brand" href="index.html" aria-label="Warehouse Keeper — на главную">
+        <span class="wk-brand-mark" aria-hidden="true">WK</span>
+        <span class="wk-brand-text">
+          <span class="wk-brand-name">Warehouse Keeper</span>
+          <span class="wk-brand-sub">Управление складом</span>
+        </span>
+      </a>
+      <nav class="wk-nav" aria-label="Разделы">
+        <span class="wk-nav-label">Разделы</span>
+        <a class="wk-nav-item" href="index.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-7h10v7"/><path d="M7 10h10"/></svg>
+          <span>Склад</span>
+        </a>
+        <a class="wk-nav-item active" href="transactions.html" aria-current="page">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h14"/><path d="m15 4 3 3-3 3"/><path d="M20 17H6"/><path d="m9 14-3 3 3 3"/></svg>
+          <span>Проводки</span>
+        </a>
+        <a class="wk-nav-item" href="reports.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+          <span>Отчёты</span>
+        </a>
+        <a class="wk-nav-item" href="workers.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Сотрудники</span>
+        </a>
+        <a class="wk-nav-item" href="suppliers.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h2v2H9zM13 9h2v2h-2zM9 13h2v2H9zM13 13h2v2h-2z"/></svg>
+          <span>Поставщики</span>
+        </a>
+        <a class="wk-nav-item" href="destinations.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span>Объекты</span>
+        </a>
+        <a class="wk-nav-item" href="tools.html">
+          <svg class="wk-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>Инструменты</span>
+        </a>
+      </nav>
+      <div class="wk-sidebar-footer">
+        <span class="wk-status-dot" aria-hidden="true"></span>
+        <div>
+          <strong>Локальный контур</strong>
+          Данные организации хранятся на сервере предприятия
+        </div>
       </div>
-      <button id="logoutBtn" class="wk-btn wk-btn-outline wk-flex wk-items-center wk-gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-        </svg>
-        Выйти
-      </button>
-    </header>
+    </aside>
+    <div class="wk-sidebar-scrim" data-wk-nav-close aria-hidden="true"></div>
 
-    <div class="wk-card wk-mb-4">
-      <div class="wk-flex wk-flex-col wk-gap-4 md:wk-flex-row wk-justify-between flex-wrap">
-        <nav class="wk-nav">
-          <a class="wk-nav-item" href="index">Склад</a>
-          <a class="wk-nav-item active" href="transactions">Проводки</a>
-          <a class="wk-nav-item" href="reports">Отчёты</a>
-          <a class="wk-nav-item" href="workers">Сотрудники</a>
-          <a class="wk-nav-item" href="suppliers">Поставщики</a>
-          <a class="wk-nav-item" href="destinations">Объекты</a>
-          <a class="wk-nav-item" href="tools">Инструменты</a>
-        </nav>
-        
-        <div class="wk-flex wk-gap-2">
-          <button id="refreshBtn" class="wk-btn wk-btn-secondary">
-            <span class="wk-loading-spinner hidden"></span>
-            Обновить
+    <div class="wk-workspace">
+      <header class="wk-topbar">
+        <div class="wk-topbar-left">
+          <button type="button" class="wk-menu-btn" data-wk-nav-toggle aria-controls="wkSidebar" aria-expanded="false" aria-label="Открыть меню">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+          <div class="wk-topbar-title">
+            <span class="wk-topbar-eyebrow">Warehouse Keeper</span>
+            <h1 class="wk-page-title">Проводки</h1>
+          </div>
+        </div>
+        <div class="wk-topbar-actions">
+          <button id="logoutBtn" class="wk-btn wk-btn-outline" type="button" aria-label="Выйти">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1"/></svg>
+            <span class="wk-logout-label">Выйти</span>
           </button>
         </div>
-      </div>
-    </div>
+      </header>
 
-    <div class="wk-card wk-mb-4">
-      <div class="wk-flex wk-flex-col wk-gap-3 md:wk-flex-row md:wk-items-center sort-controls">
-        <span class="wk-text-sm wk-font-semibold">Сортировка:</span>
-        <div class="sort-buttons">
-          <button class="sort-btn" id="sortDate">дата ↓</button>
-          <span class="wk-text-muted">|</span>
-          <button class="sort-btn" id="sortProduct">товар ↓</button>
-          <span class="wk-text-muted">|</span>
-          <button class="sort-btn" id="sortQuantity">кол-во ↓</button>
-        </div>
-      </div>
-      
-      <div class="wk-mt-4 wk-flex wk-flex-col wk-gap-3 md:wk-flex-row md:wk-items-center">
-        <label class="wk-flex wk-items-center wk-gap-2">
-          <span class="wk-text-sm wk-font-semibold">Поиск</span>
-          <div class="search-wrap">
-            <input id="unifiedSearch" class="wk-form-input" placeholder="Введите товар/поставщик/объект/работник" autocomplete="off">
-            <div id="searchDropdown" class="dropdown" style="display:none"></div>
+      <main class="wk-main" id="wkMain">
+        <section class="wk-card" aria-label="Сортировка и поиск" data-reveal>
+          <div class="sort-controls">
+            <span class="wk-toolbar-label">Сортировка</span>
+            <div class="sort-buttons">
+              <button class="sort-btn" id="sortDate" type="button">дата ↓</button>
+              <button class="sort-btn" id="sortProduct" type="button">товар ↕</button>
+              <button class="sort-btn" id="sortQuantity" type="button">кол-во ↕</button>
+            </div>
           </div>
-        </label>
-        <button id="clearFilter" class="wk-btn wk-btn-secondary wk-btn-sm">Сбросить</button>
-      </div>
-    </div>
 
-    <div class="wk-card">
-      <div class="table-container">
-        <table class="wk-table" id="transactionsTable">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Дата</th>
-              <th>Товар</th>
-              <th>Кол-во</th>
-              <th>Тип</th>
-              <th>Поставщик</th>
-              <th>Объект</th>
-              <th>Работник</th>
-              <th>Автор</th>
-              <th>Примечание</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
+          <div class="wk-search-bar search-row">
+            <div class="wk-search-field">
+              <label class="wk-toolbar-label" for="unifiedSearch">Поиск</label>
+              <div class="wk-search-control search-wrap">
+                <svg class="wk-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="unifiedSearch" class="wk-form-input wk-search-input" type="search" placeholder="Товар, поставщик, объект, работник или примечание" autocomplete="off" aria-describedby="transactionsSearchCount">
+                <div id="searchDropdown" class="dropdown" style="display:none"></div>
+              </div>
+            </div>
+            <div class="wk-search-meta">
+              <p class="wk-search-count" id="transactionsSearchCount" role="status" aria-live="polite"></p>
+              <button id="clearFilter" class="wk-btn wk-btn-secondary wk-btn-sm" type="button">Сбросить</button>
+              <button id="refreshBtn" class="wk-btn wk-btn-secondary wk-btn-sm" type="button">
+                <span class="wk-loading-spinner hidden" aria-hidden="true"></span>
+                Обновить
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="wk-card" id="transactionsCard" data-reveal>
+          <div class="wk-card-header">
+            <div>
+              <h2 class="wk-card-title">История движения товаров</h2>
+              <p class="wk-card-subtitle">Операции сгруппированы по дате, типу, контрагенту и работнику</p>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="wk-table" id="transactionsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Дата</th>
+                  <th>Товар</th>
+                  <th>Кол-во</th>
+                  <th>Тип</th>
+                  <th>Поставщик</th>
+                  <th>Объект</th>
+                  <th>Работник</th>
+                  <th>Автор</th>
+                  <th>Примечание</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
     </div>
   </div>
 
-  <script src="auth.js"></script>
+  <div id="modalRoot"></div>
+  <div id="notificationContainer" class="wk-toast-region" aria-live="polite"></div>
+
   <script src="js/form-utils.js"></script>
   <script>
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
     const formatDate = date => {
       try {
         const d = new Date(date)
@@ -114,21 +177,23 @@
     let currentPage = 1
     let pageSize = 50
     let totalPages = 1
+    let searchCtl = null
+    let loadSeq = 0
 
     async function fetchTransactions() {
       const params = new URLSearchParams()
       params.set('sort', currentSort)
       params.set('page', String(currentPage))
       params.set('limit', String(pageSize))
-      if (currentEntity) { 
-        params.set('entityType', currentEntity.type); 
-        params.set('entityId', String(currentEntity.id)) 
+      if (currentEntity) {
+        params.set('entityType', currentEntity.type);
+        params.set('entityId', String(currentEntity.id))
       }
       if (currentSearch) params.set('search', currentSearch)
-      
+
       const res = await authFetch('/api/transactions?' + params.toString())
       const data = await res.json()
-      
+
       if (data.items && data.page && data.limit) {
         totalPages = Math.ceil(data.total / data.limit)
         return data
@@ -144,65 +209,98 @@
       tbody.innerHTML = ''
       const raw = rows.items || []
 
-      function txGroupKey(it) {
-        const dateIso = it.date ? new Date(it.date).toISOString().slice(0,19) : ''
-        return `${dateIso}|${it.type||''}|s:${it.supplierId||''}|d:${it.destinationId||''}|w:${it.workerId||''}|n:${it.note||''}`
-      }
+      // The API returns one row per transaction with nested `items`. Flat item rows
+      // (older response shape / fixtures) are still grouped client-side.
+      const grouped = raw.length > 0 && raw.every(it => Array.isArray(it.items))
 
-      const map = new Map()
-      raw.forEach(it => {
-        const key = txGroupKey(it)
-        if (!map.has(key)) {
-          map.set(key, {
-            ids: [],
-            date: it.date,
-            type: it.type,
-            supplier: it.supplier || null,
-            supplierName: it.supplierName || null,
-            destination: it.destination || null,
-            destinationName: it.destinationName || null,
-            worker: it.worker || null,
-            productMap: new Map(), 
-            totalDelta: 0,
-            note: it.note || ''
+      let items
+      if (grouped) {
+        items = raw.map(tx => {
+          const productMap = new Map()
+          let totalDelta = 0
+          ;(tx.items || []).forEach(item => {
+            const qty = Math.abs(item.delta || 0)
+            totalDelta += qty
+            const pname = item.product && item.product.name ? item.product.name : (item.productName || '')
+            if (pname) productMap.set(pname, (productMap.get(pname) || 0) + qty)
           })
+          return {
+            id: tx.id,
+            date: tx.date,
+            productName: Array.from(productMap.entries()).map(([n, q]) => `${n}(${q})`).join(', '),
+            delta: totalDelta,
+            type: tx.type,
+            supplier: tx.supplier || null,
+            supplierName: tx.supplierName || null,
+            destination: tx.destination || null,
+            destinationName: tx.destinationName || null,
+            worker: tx.worker || null,
+            workerName: tx.workerName || null,
+            authorUsername: tx.authorUsername || null,
+            note: tx.note || '',
+            editCount: tx.editCount || 0
+          }
+        })
+      } else {
+        function txGroupKey(it) {
+          const dateIso = it.date ? new Date(it.date).toISOString().slice(0,19) : ''
+          return `${dateIso}|${it.type||''}|s:${it.supplierId||''}|d:${it.destinationId||''}|w:${it.workerId||''}|n:${it.note||''}`
         }
-        const g = map.get(key)
-        g.ids.push(it.id)
-        const qty = Math.abs(it.delta || 0)
-        g.totalDelta += qty
-        const pname = it.product && it.product.name ? it.product.name : (it.productName || '')
-        if (pname) {
-          g.productMap.set(pname, (g.productMap.get(pname) || 0) + qty)
-        }
-      })
 
-      let items = Array.from(map.values()).map(g => {
-        const productsArr = Array.from(g.productMap.entries()).map(([n, q]) => `${n}(${q})`)
-        const productsStr = productsArr.join(', ')
-        return {
+        const map = new Map()
+        raw.forEach(it => {
+          const key = txGroupKey(it)
+          if (!map.has(key)) {
+            map.set(key, {
+              ids: [],
+              date: it.date,
+              type: it.type,
+              supplier: it.supplier || null,
+              supplierName: it.supplierName || null,
+              destination: it.destination || null,
+              destinationName: it.destinationName || null,
+              worker: it.worker || null,
+              authorUsername: it.authorUsername || null,
+              productMap: new Map(),
+              totalDelta: 0,
+              note: it.note || '',
+              editCount: it.editCount || 0
+            })
+          }
+          const g = map.get(key)
+          g.ids.push(it.id)
+          const qty = Math.abs(it.delta || 0)
+          g.totalDelta += qty
+          const pname = it.product && it.product.name ? it.product.name : (it.productName || '')
+          if (pname) {
+            g.productMap.set(pname, (g.productMap.get(pname) || 0) + qty)
+          }
+        })
+
+        items = Array.from(map.values()).map(g => ({
           id: g.ids[0],
           date: g.date,
-          productName: productsStr,
+          productName: Array.from(g.productMap.entries()).map(([n, q]) => `${n}(${q})`).join(', '),
           delta: g.totalDelta,
           type: g.type,
-          supplier: g.supplier ? g.supplier : undefined,
+          supplier: g.supplier || undefined,
           supplierName: g.supplierName,
-          destination: g.destination ? g.destination : undefined,
+          destination: g.destination || undefined,
           destinationName: g.destinationName,
-          worker: g.worker ? g.worker : undefined,
-          note: g.note
-        }
-      })
+          worker: g.worker || undefined,
+          workerName: null,
+          authorUsername: g.authorUsername,
+          note: g.note,
+          editCount: g.editCount
+        }))
+      }
 
-      if (currentSort === 'quantity_desc' || currentSort === 'quantity_asc') {
-        const dir = currentSort === 'quantity_desc' ? -1 : 1
-        items = items.slice().sort((a,b)=>{
-          const da = Math.abs(a.delta || 0)
-          const db = Math.abs(b.delta || 0)
-          if (da === db) return 0
-          return da < db ? -1*dir : 1*dir
-        })
+      if (items.length === 0) {
+        const tr = document.createElement('tr')
+        const emptyText = searchCtl && searchCtl.getQuery() ? 'Ничего не найдено' : 'Проводок пока нет'
+        tr.innerHTML = `<td colspan="10" class="wk-table-empty">${emptyText}</td>`
+        tbody.appendChild(tr)
+        return
       }
 
       items.forEach(r => {
@@ -215,23 +313,27 @@
           <td class="type ${r.type}">${r.type}</td>
           <td>${r.supplier ? r.supplier.name : (r.supplierName || '')}</td>
           <td>${r.destination ? r.destination.name : (r.destinationName || '')}</td>
-          <td>${r.worker ? r.worker.fullName : ''}</td>
+          <td>${r.worker ? r.worker.fullName : (r.workerName || '')}</td>
           <td>${r.authorUsername ? `@${escapeHtml(r.authorUsername)}` : '—'}</td>
-          <td contenteditable data-id="${r.id}" class="note-cell">${r.note || ''}</td>`
+          <td contenteditable data-id="${r.id}" class="note-cell"${r.editCount ? ` data-edited="${r.editCount}" title="Изменено ${r.editCount} раз(а)"` : ''}>${r.note || ''}</td>`
         tbody.appendChild(tr)
       })
     }
 
-    async function load() { 
+    async function load() {
+      const seq = ++loadSeq;
       const spinner = document.querySelector('#refreshBtn .wk-loading-spinner');
       spinner.classList.remove('hidden');
-      
+
       try {
         const data = await fetchTransactions()
+        if (seq !== loadSeq) return
         render(data)
+        if (searchCtl) searchCtl.showResult(data.total, searchCtl.getQuery())
         renderPaginationControls()
       } catch (error) {
         console.error('Ошибка при загрузке проводок:', error)
+        if (window.wkUI && wkUI.toast) wkUI.toast('Не удалось загрузить проводки', 'error')
       } finally {
         spinner.classList.add('hidden');
       }
@@ -247,7 +349,7 @@
       } else {
         bottomPagination.innerHTML = '';
       }
-      
+
       if (bottomPagination.parentElement) {
         bottomPagination.appendChild(formUtils.createPaginationControls({
           currentPage,
@@ -263,13 +365,141 @@
       const dateBtn = document.getElementById('sortDate')
       const prodBtn = document.getElementById('sortProduct')
       const qtyBtn = document.getElementById('sortQuantity')
-      
+
       dateBtn.textContent = 'дата ' + (currentSort === 'date_asc' ? '↑' : currentSort === 'date_desc' ? '↓' : '↕')
       prodBtn.textContent = 'товар ' + (currentSort === 'product_asc' ? '↑' : currentSort === 'product_desc' ? '↓' : '↕')
       qtyBtn.textContent = 'кол-во ' + (currentSort === 'quantity_asc' ? '↑' : currentSort === 'quantity_desc' ? '↓' : '↕')
     }
 
+    function initSearch() {
+      const dd = document.getElementById('searchDropdown');
+      let ddTimer = null;
+      let ddSeq = 0;
+
+      function hideDropdown() { dd.style.display = 'none'; }
+
+      async function fetchSuggestions(query) {
+        const seq = ++ddSeq;
+        if (!query) { dd.innerHTML = ''; hideDropdown(); return; }
+        try {
+          const res = await authFetch('/api/search?q=' + encodeURIComponent(query));
+          if (seq !== ddSeq) return;
+          if (!res.ok) { hideDropdown(); return; }
+          const data = await res.json();
+          if (seq !== ddSeq) return;
+          const items = data.items || [];
+          dd.innerHTML = '';
+          if (!items.length) { hideDropdown(); return; }
+
+          const typeLabels = { product: 'товар', supplier: 'поставщик', destination: 'объект', worker: 'работник' };
+          items.forEach(it => {
+            const el = document.createElement('div');
+            el.className = 'dropdown-item';
+            el.innerHTML = `<span class="dropdown-item__name">${escapeHtml(it.name)}</span>` +
+              `<span class="dropdown-item__meta">[${typeLabels[it.type] || escapeHtml(it.type)}]</span>` +
+              (it.deleted ? '<span class="wk-badge wk-badge-danger dropdown-item__badge">Удалён</span>' : '');
+            el.addEventListener('click', () => {
+              currentEntity = { type: it.type, id: it.id };
+              currentSearch = '';
+              currentPage = 1;
+              hideDropdown();
+              if (searchCtl) searchCtl.setQuery(it.name);
+              else document.getElementById('unifiedSearch').value = it.name;
+              load();
+            });
+            dd.appendChild(el);
+          });
+          dd.style.display = 'block';
+        } catch (error) {
+          console.error('Ошибка поиска подсказок:', error);
+          if (seq === ddSeq) hideDropdown();
+        }
+      }
+
+      if (!(window.wkUI && window.wkUI.createListSearch)) return;
+      searchCtl = wkUI.createListSearch({
+        input: 'unifiedSearch',
+        count: 'transactionsSearchCount',
+        emptyAfter: 'transactionsCard',
+        results: 'transactionsCard',
+        delay: 300,
+        onInput: (query) => {
+          currentEntity = null;
+          currentPage = 1;
+          if (ddTimer) clearTimeout(ddTimer);
+          if (!query) { ddSeq++; dd.innerHTML = ''; hideDropdown(); return; }
+          ddTimer = setTimeout(() => fetchSuggestions(query), 250);
+        },
+        onSearch: (query, meta) => {
+          currentSearch = currentEntity ? '' : query;
+          currentPage = 1;
+          if (meta && meta.immediate) hideDropdown();
+          load();
+        },
+        onClear: () => {
+          currentEntity = null;
+          currentSearch = '';
+          currentPage = 1;
+          if (ddTimer) clearTimeout(ddTimer);
+          ddSeq++;
+          dd.innerHTML = '';
+          hideDropdown();
+        },
+        onKeydown: (e) => {
+          if (e.key === 'Escape' && dd.style.display === 'block') {
+            e.preventDefault();
+            hideDropdown();
+          }
+        }
+      });
+    }
+
+    async function resolveEntityName(type, id) {
+      try {
+        if (type === 'product') {
+          const res = await authFetch('/api/products?limit=500');
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : (data.items || []);
+          const found = items.find(p => Number(p.id) === id);
+          return found ? found.name : null;
+        }
+        const url = type === 'supplier' ? '/api/suppliers?showDeleted=true'
+          : type === 'destination' ? '/api/locations?showDeleted=true'
+          : type === 'worker' ? '/api/workers?showDeleted=true' : null;
+        if (!url) return null;
+        const res = await authFetch(url);
+        if (!res.ok) return null;
+        const items = await res.json();
+        const found = Array.isArray(items) ? items.find(x => Number(x.id) === id) : null;
+        if (!found) return null;
+        return type === 'worker' ? found.fullName : found.name;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function applyUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const entityType = params.get('entityType');
+      const entityId = Number(params.get('entityId'));
+      const search = (params.get('search') || '').trim();
+      if (entityType && Number.isInteger(entityId) && entityId > 0 && ['product', 'supplier', 'destination', 'worker'].includes(entityType)) {
+        currentEntity = { type: entityType, id: entityId };
+        currentPage = 1;
+        const name = await resolveEntityName(entityType, entityId);
+        const label = name || params.get('entityName') || ('#' + entityId);
+        if (searchCtl) searchCtl.setQuery(label);
+        else document.getElementById('unifiedSearch').value = label;
+      } else if (search) {
+        if (searchCtl) searchCtl.setQuery(search);
+        else document.getElementById('unifiedSearch').value = search;
+        currentSearch = search;
+        currentPage = 1;
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+      initSearch();
       document.getElementById('refreshBtn').addEventListener('click', () => load())
 
       document.getElementById('sortDate').addEventListener('click', () => {
@@ -291,92 +521,53 @@
       })
 
       document.getElementById('clearFilter').addEventListener('click', () => {
-        currentEntity = null
-        currentSearch = ''
-        currentPage = 1
-        document.getElementById('unifiedSearch').value = ''
-        document.getElementById('searchDropdown').style.display = 'none'
+        if (searchCtl) {
+          searchCtl.clear({ trigger: false })
+        } else {
+          document.getElementById('unifiedSearch').value = ''
+          currentEntity = null
+          currentSearch = ''
+          currentPage = 1
+          document.getElementById('searchDropdown').style.display = 'none'
+        }
         load()
-      })
-
-      let searchTimeout = null
-      const inputEl = document.getElementById('unifiedSearch')
-      const dd = document.getElementById('searchDropdown')
-      
-      inputEl.addEventListener('input', (e) => {
-        const v = e.target.value
-        currentSearch = v
-        currentEntity = null
-        currentPage = 1
-        
-        if (searchTimeout) clearTimeout(searchTimeout)
-        
-        if (!v) { 
-          dd.style.display = 'none'; 
-          return 
-        }
-        
-        searchTimeout = setTimeout(async () => {
-          const res = await authFetch('/api/search?q=' + encodeURIComponent(v))
-          const data = await res.json()
-          dd.innerHTML = ''
-          const items = data.items || []
-          
-          if (!items.length) { 
-            dd.style.display = 'none'; 
-            return 
-          }
-          
-          items.forEach(it => {
-            const el = document.createElement('div')
-            let typeDisplay = it.type;
-            if (it.type === 'product') typeDisplay = 'товар';
-            else if (it.type === 'supplier') typeDisplay = 'поставщик';
-            else if (it.type === 'destination') typeDisplay = 'объект';
-            else if (it.type === 'worker') typeDisplay = 'работник';
-            
-            el.textContent = it.name + ' [' + typeDisplay + ']' 
-            el.addEventListener('click', () => {
-              currentEntity = { type: it.type, id: it.id }
-              inputEl.value = it.name
-              dd.style.display = 'none'
-              load()
-            })
-            dd.appendChild(el)
-          })
-          dd.style.display = 'block'
-        }, 250)
-      })
-      
-      inputEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          dd.style.display = 'none'
-          load()
-        }
       })
 
       document.getElementById('transactionsTable').addEventListener('focusout', async (e) => {
         const td = e.target.closest('td.note-cell')
         if (!td) return
-        
+
         const id = Number(td.getAttribute('data-id'))
         const note = td.textContent.trim()
-        
+
         try {
-          await authFetch('/api/transactions/' + id, {
+          const resp = await authFetch('/api/transactions/' + id, {
             method: 'PATCH',
-            headers: {'content-type': 'application/json'}, 
+            headers: {'content-type': 'application/json'},
             body: JSON.stringify({ note })
           })
+          if (resp.ok) {
+            // Each note change is recorded as a TransactionEdit entity; reflect its count.
+            const edits = await authFetch('/api/transactions/' + id + '/edits')
+              .then(r => (r.ok ? r.json() : null))
+              .catch(() => null)
+            if (Array.isArray(edits) && edits.length > 0) {
+              td.setAttribute('data-edited', String(edits.length))
+              td.title = `Изменено ${edits.length} раз(а)`
+            } else {
+              td.removeAttribute('data-edited')
+              td.removeAttribute('title')
+            }
+          }
         } catch (error) {
           console.error('Ошибка сохранения примечания:', error)
         }
       })
-      
+
       document.getElementById('transactionsTable').addEventListener('keydown', async (e) => {
         const td = e.target.closest('td.note-cell')
         if (!td) return
-        
+
         if (e.key === 'Enter') {
           e.preventDefault()
           td.blur()
@@ -384,10 +575,10 @@
       })
 
       document.getElementById('logoutBtn').addEventListener('click', logout)
-    })
 
-    updateSortLabels()
-    load()
+      updateSortLabels()
+      applyUrlParams().finally(() => load())
+    })
   </script>
 </body>
 </html>

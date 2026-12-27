@@ -4,68 +4,116 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Вход</title>
-  <link rel="stylesheet" href="styles/pages/login.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles/ui-kit.css">
+  <link rel="stylesheet" href="styles/pages/login.css">
+  <script src="js/ui.js" defer></script>
 </head>
-<body class="wk-base">
-  <div class="login-container">
-    <div class="wk-card fade-in">
-      <div class="login-brand">
-        <div class="brand-logo">WK</div>
-        <h1 class="brand-name">Warehouse Keeper</h1>
-        <p class="brand-subtitle">Система управления складом</p>
+<body class="wk-base wk-login-page">
+  <main class="wk-login">
+    <section class="wk-login__brand" aria-label="О системе Warehouse Keeper">
+      <div class="wk-login__brand-top">
+        <div class="wk-login__logo">
+          <span class="wk-brand-mark" aria-hidden="true">WK</span>
+          <span>
+            <span class="wk-login__logo-name">Warehouse Keeper</span>
+            <span class="wk-login__logo-sub">Управление складом</span>
+          </span>
+        </div>
       </div>
-      
-      <form id="loginForm" onsubmit="return false">
-        <div class="wk-card-header">
-          <h2 class="wk-card-title">Вход в систему</h2>
-          <p class="wk-card-subtitle">Введите ваши учетные данные</p>
+
+      <div class="wk-login__brand-copy">
+        <span class="wk-login__eyebrow">Складской контур</span>
+        <h1 class="wk-login__title">Порядок на складе начинается с точного учёта</h1>
+        <p class="wk-login__lead">Остатки, движение товаров, поставщики и выданный инструмент — в одной рабочей системе предприятия.</p>
+        <ul class="wk-login__features">
+          <li class="wk-login__feature">
+            <span class="wk-login__feature-dot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            Актуальные остатки по каждой позиции
+          </li>
+          <li class="wk-login__feature">
+            <span class="wk-login__feature-dot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            История приходов, расходов и перемещений
+          </li>
+          <li class="wk-login__feature">
+            <span class="wk-login__feature-dot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            Отчёты и контроль работы сотрудников
+          </li>
+        </ul>
+      </div>
+
+      <div class="wk-login__brand-foot">
+        <span class="wk-status-dot" aria-hidden="true"></span>
+        Локальная корпоративная система
+      </div>
+    </section>
+
+    <section class="wk-login__panel" aria-label="Вход в систему">
+      <div class="wk-login__card wk-card fade-in">
+        <div class="wk-login__card-head">
+          <span class="wk-overline">Авторизация</span>
+          <h2 class="wk-login__card-title">Вход в систему</h2>
+          <p class="wk-login__card-subtitle">Введите ваши учётные данные</p>
         </div>
-        
-        <div class="wk-form-group">
-          <label class="wk-form-label" for="username">
-            Логин
-          </label>
-          <input 
-            class="wk-form-input" 
-            id="username" 
-            type="text" 
-            placeholder="Введите ваш логин" 
-            required
-            autocomplete="username"
-          >
-        </div>
-        
-        <div class="wk-form-group">
-          <label class="wk-form-label" for="password">
-            Пароль
-          </label>
-          <div class="password-wrapper">
-            <input 
-              class="wk-form-input" 
-              id="password" 
-              type="password" 
-              placeholder="Введите ваш пароль" 
+
+        <form id="loginForm" onsubmit="return false">
+          <div class="wk-form-group">
+            <label class="wk-form-label" for="username">Логин</label>
+            <input
+              class="wk-form-input"
+              id="username"
+              name="username"
+              type="text"
+              placeholder="Введите ваш логин"
               required
-              autocomplete="current-password"
+              autocomplete="username"
             >
-            <button type="button" class="password-toggle" id="passwordToggle">
-              👁️
-            </button>
           </div>
-        </div>
-        
-        <div class="wk-mb-6">
-          <button class="wk-btn wk-btn-primary" type="submit" id="submitBtn">
-            <span class="wk-loading-spinner hidden"></span>
+
+          <div class="wk-form-group">
+            <label class="wk-form-label" for="password">Пароль</label>
+            <div class="password-wrapper">
+              <input
+                class="wk-form-input"
+                id="password"
+                name="password"
+                type="password"
+                placeholder="Введите ваш пароль"
+                required
+                autocomplete="current-password"
+              >
+              <button type="button" class="password-toggle" id="passwordToggle" aria-label="Показать пароль" aria-pressed="false" title="Показать пароль">
+                <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="icon-eye-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                  <path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                  <line x1="2" y1="2" x2="22" y2="22"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button class="wk-btn wk-btn-primary wk-login__submit" type="submit" id="submitBtn">
+            <span class="wk-loading-spinner hidden" aria-hidden="true"></span>
             Войти в систему
           </button>
-        </div>
-        
-        <div id="errorMsg" class="wk-form-error hidden"></div>
-      </form>
-    </div>
-  </div>
+
+          <div id="errorMsg" class="wk-form-error wk-login__error hidden" role="alert" aria-live="polite"></div>
+        </form>
+      </div>
+      <p class="wk-login__foot">Доступ предоставляется администратором системы</p>
+    </section>
+  </main>
 
   <script src="auth.js"></script>
   <script src="js/form-utils.js"></script>
@@ -76,10 +124,12 @@
 
     document.getElementById('passwordToggle').addEventListener('click', function() {
       const passwordInput = document.getElementById('password');
-      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-      passwordInput.setAttribute('type', type);
-      
-      this.textContent = type === 'password' ? '👁️' : '🔒';
+      const show = passwordInput.getAttribute('type') === 'password';
+      passwordInput.setAttribute('type', show ? 'text' : 'password');
+      this.classList.toggle('is-visible', show);
+      this.setAttribute('aria-pressed', String(show));
+      this.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
+      this.setAttribute('title', show ? 'Скрыть пароль' : 'Показать пароль');
     });
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -137,34 +187,3 @@
   </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

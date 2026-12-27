@@ -1,5 +1,5 @@
 // Hard safety guard: tests may only run against a throwaway database whose
-// name ends with `_test`. This file never reads any .env file.
+// name ends with `_test`.
 export function assertTestDatabaseUrl(raw?: string): URL {
   if (!raw || !raw.trim()) {
     throw new Error(
@@ -26,9 +26,11 @@ export function assertTestDatabaseUrl(raw?: string): URL {
   return parsed
 }
 
+/** TEST_DATABASE_URL wins; DATABASE_URL is accepted only if it also targets a *_test database. */
 export function getTestDatabaseUrl(): string {
+  const raw = process.env.TEST_DATABASE_URL || (process.env.DATABASE_URL && process.env.DATABASE_URL.includes('_test') ? process.env.DATABASE_URL : undefined)
   try {
-    return assertTestDatabaseUrl(process.env.TEST_DATABASE_URL).toString()
+    return assertTestDatabaseUrl(raw).toString()
   } catch (e) {
     console.error('\n' + (e as Error).message + '\n')
     throw e

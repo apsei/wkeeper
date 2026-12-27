@@ -1,5 +1,23 @@
-// Centralized environment reads (single place). Values and defaults are exactly as
-// before this refactor — including the insecure JWT fallback — intentionally NOT fixed here.
-export const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-key-that-is-long'
-export const PORT = process.env.PORT ?? 3000
-export const WK_PRISMA_QUERY_LOG = process.env.WK_PRISMA_QUERY_LOG === '1'
+import * as dotenv from 'dotenv'
+
+// Loaded once here so every entry point (server, seed, migrations, tests) sees the same env.
+dotenv.config()
+
+function required(name: string): string {
+  const value = process.env[name]
+  if (!value || !value.trim()) {
+    throw new Error(`${name} environment variable is required`)
+  }
+  return value.trim()
+}
+
+export const JWT_SECRET = required('JWT_SECRET')
+export const DATABASE_URL = required('DATABASE_URL')
+export const PORT = Number(process.env.PORT ?? 3000)
+
+// Comma-separated list of allowed browser origins. Empty = no cross-origin access
+// (same-origin frontend needs no CORS headers at all).
+export const CORS_ORIGINS = (process.env.CORS_ORIGINS ?? '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean)
