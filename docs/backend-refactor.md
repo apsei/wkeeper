@@ -167,6 +167,9 @@ Before the SQL rewrite the same fixture measured 3,005 ms (inventory), 8,431 ms 
 - `GET /api/tools?search=` matches the tool name or its active assignee (worker name/phone/position).
   `db/seed-demo.ts` seeds history for a soft-deleted supplier, location and worker plus a hard-deleted
   product, so archived-entity search and reports can be exercised on demo data.
+- Page logic lives in `frontend/js/pages/<page>.js` (extracted from inline `<script>` blocks), so the
+  `.html` files are markup only and GitHub's language bar reflects the real JS/TS code instead of
+  counting inline scripts as HTML.
 
 ## Still open
 
