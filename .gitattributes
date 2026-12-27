@@ -1,8 +1,0 @@
-# The frontend is plain static HTML/CSS/JS pages served as-is. Keep GitHub's language
-# breakdown focused on the application code (TypeScript backend + SQL migrations)
-# instead of letting page markup dominate the bar.
-frontend/** linguist-detectable=false
-
-# Lockfile and vendored assets are not hand-written application code.
-package-lock.json linguist-generated=true
-frontend/js/vendor/** linguist-generated=true

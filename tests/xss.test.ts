@@ -13,10 +13,19 @@ const mkRes = (data: any) => ({
   text: async () => JSON.stringify(data),
 })
 
-// Loads a real frontend page, stubs the globals the inline script needs, and lets the
+// Page logic lives in external files (js/pages/*.js). Inline them back into the HTML
+// copy given to jsdom, which otherwise does not load external scripts.
+function inlinePageScripts(html: string) {
+  return html.replace(/<script src="(js\/pages\/[^"]+)"><\/script>/g, (_match, src: string) => {
+    const code = readFileSync(resolve(process.cwd(), 'frontend', src), 'utf8')
+    return `<script>${code}</script>`
+  })
+}
+
+// Loads a real frontend page, stubs the globals the page script needs, and lets the
 // page's own load()/render() run against stubbed API data (so we exercise the real templates).
 function loadPage(file: string, route: (url: string) => any) {
-  const html = readFileSync(resolve(process.cwd(), 'frontend', file), 'utf8')
+  const html = inlinePageScripts(readFileSync(resolve(process.cwd(), 'frontend', file), 'utf8'))
   const vc = new VirtualConsole() // swallow unrelated script/binding errors from jsdom
   const dom = new JSDOM(html, {
     runScripts: 'dangerously',
