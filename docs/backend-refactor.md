@@ -175,7 +175,7 @@ Before the SQL rewrite the same fixture measured 3,005 ms (inventory), 8,431 ms 
 - Login throttling is in-memory (per process).
 - Role/permission model is still admin vs worker; `permissions` only gates `inventory:transact`.
 - Soft-deleted supplier/location names still occupy the unique index (re-adding the same name fails).
-- Seed still contains development credentials (`admin/admin123`, `worker1/worker123`) documented in README.
+- Seed still contains development credentials (`admin/admin123`, `worker1/worker123`).
 - `prisma/schema.prisma` and `prisma/migrations` are left on disk unused (`prisma/seed.ts` was removed so
   `tsc` no longer typechecks it against the removed Prisma client); drop the folder when convenient.
 - Editing-as-entity UI: only note edits are recorded (`TransactionEdit`); the journal shows an
