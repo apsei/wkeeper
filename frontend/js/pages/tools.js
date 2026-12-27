@@ -1,4 +1,4 @@
-
+/* Page logic for tools.html — loaded at the end of <body> (extracted from the page's inline script). */
     let tools = [];
     let searchCtl = null;
     let loadSeq = 0;

@@ -1,4 +1,4 @@
-
+/* Page logic for destinations.html — loaded at the end of <body> (extracted from the page's inline script). */
     let locations = [];
     let currentSortField = null;
     let currentSortDir = 'asc';

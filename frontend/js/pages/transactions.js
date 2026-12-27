@@ -1,4 +1,4 @@
-
+/* Page logic for transactions.html — loaded at the end of <body> (extracted from the page's inline script). */
     function escapeHtml(text) {
       if (text === null || text === undefined) return '';
       const div = document.createElement('div');

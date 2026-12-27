@@ -1,4 +1,4 @@
-
+/* Page logic for ui-kit.html — loaded at the end of <body> (extracted from the page's inline script). */
     document.addEventListener('DOMContentLoaded', function () {
       // Toast demo
       document.querySelectorAll('[data-demo-toast]').forEach(function (btn) {

@@ -1,4 +1,4 @@
-
+/* Page logic for suppliers.html — loaded at the end of <body> (extracted from the page's inline script). */
     let suppliers = [];
     let expandedSuppliers = new Set();
     let searchCtl = null;

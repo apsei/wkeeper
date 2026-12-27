@@ -1,4 +1,4 @@
-
+/* Page logic for login.html — loaded at the end of <body> (extracted from the page's inline script). */
     if (getToken()) {
       window.location.href = 'index.html';
     }

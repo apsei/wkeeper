@@ -1,4 +1,4 @@
-
+/* Page logic for reports.html — loaded at the end of <body> (extracted from the page's inline script). */
     const ReportsApp = (function() {
       const palette = (window.wkUI && wkUI.colors) || {
         success: '#1f7a55', danger: '#c23b3b',

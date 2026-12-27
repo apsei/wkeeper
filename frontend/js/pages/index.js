@@ -1,4 +1,4 @@
-
+/* Page logic for index.html — loaded at the end of <body> (extracted from the page's inline script). */
     // Global supplier state
     window.allSuppliers = [];
 
