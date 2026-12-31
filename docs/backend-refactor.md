@@ -62,8 +62,9 @@ Details:
   rewriting posted history, and were the source of the item-delta race. Corrections are compensating
   transactions.
 - `PATCH /api/transactions/:id` (admin-only) records every note change in `TransactionEdit`
-  (`transactionId`, `userId`, `username`, `action`, `beforeData`, `afterData`, `editedAt`). No row is
-  written when the note is unchanged. `GET /api/transactions/:id/edits` returns the history; the
+  (`transactionId`, `userId`, `username`, `action`, `beforeData`, `afterData`, `editedAt`). The
+  transaction row is still updated, but no edit row is written when the note is unchanged.
+  `GET /api/transactions/:id/edits` returns the history; the
   transactions list includes `editCount` and the UI shows an “изменено N” badge on edited rows.
 - Ledger snapshot names (`supplierName`, `destinationName`, `productName`) are preserved per transaction.
 
