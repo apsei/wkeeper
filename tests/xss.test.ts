@@ -59,20 +59,21 @@ const txRow = {
   delta: -1, note: PAYLOAD,
 }
 
-describe('frontend XSS (it.fails = desired: payload renders as text, not an element)', () => {
-  it.fails('transactions.html row template escapes note/product/supplier/destination/worker names (C3)', async () => {
+describe('frontend XSS (payload renders as text, not an element)', () => {
+  it('transactions.html row template escapes note/product/supplier/destination/worker names (C3)', async () => {
     const dom = loadPage('transactions.html', (url) => {
       if (url.includes('/api/transactions')) return { items: [txRow], page: 1, limit: 50, total: 1 }
       return { items: [], page: 1, limit: 50, total: 0 }
     })
     await tick()
     const tbody = (dom.window as any).document.querySelector('#transactionsTable tbody')
-    // Desired: the payload is plain text. Today: unescaped innerHTML turns it into an <img> element.
+    // The payload is plain text: escaped by the row template, not parsed into an <img> element.
     expect(tbody.querySelector('img')).toBeNull()
     expect(tbody.innerHTML).not.toContain('<img')
+    expect(tbody.textContent).toContain(PAYLOAD)
   })
 
-  it.fails('index.html recent-transactions row escapes product/supplier names (C3)', async () => {
+  it('index.html recent-transactions row escapes product/supplier names (C3)', async () => {
     const dom = loadPage('index.html', (url) => {
       if (url.includes('/api/transactions/recent')) return [txRow]
       if (url.includes('/api/stats')) return { totalProducts: 0, todayTransactions: 0, lastActivity: null }
@@ -82,5 +83,25 @@ describe('frontend XSS (it.fails = desired: payload renders as text, not an elem
     const tbody = (dom.window as any).document.querySelector('#recentTransactionsTable tbody')
     expect(tbody.querySelector('img')).toBeNull()
     expect(tbody.innerHTML).not.toContain('<img')
+    expect(tbody.textContent).toContain(PAYLOAD)
+  })
+
+  it('index.html product rows escape quotes in data attributes', async () => {
+    const attrPayload = '" autofocus onfocus="window.__xss=1"><img src=x onerror="window.__xss=1">'
+    const dom = loadPage('index.html', (url) => {
+      if (url.includes('/api/products')) {
+        return { items: [{ id: 1, name: attrPayload, quantity: 5, unit: 'шт' }], page: 1, limit: 75, total: 1 }
+      }
+      if (url.includes('/api/transactions/recent')) return []
+      if (url.includes('/api/stats')) return { totalProducts: 1, todayTransactions: 0, lastActivity: null }
+      return { items: [], page: 1, limit: 50, total: 0 }
+    })
+    await tick()
+    const td = (dom.window as any).document.querySelector('#productsTable tbody td[data-old-value]')
+    expect(td).not.toBeNull()
+    expect(td.getAttribute('data-old-value')).toBe(attrPayload)
+    expect(td.hasAttribute('autofocus')).toBe(false)
+    expect(td.hasAttribute('onfocus')).toBe(false)
+    expect(td.querySelector('img')).toBeNull()
   })
 })

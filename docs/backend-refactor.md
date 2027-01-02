@@ -174,7 +174,6 @@ Before the SQL rewrite the same fixture measured 3,005 ms (inventory), 8,431 ms 
 
 ## Still open
 
-- Frontend XSS in `transactions.html` / `index.html` (`tests/xss.test.ts` remains `it.fails`).
 - `GET /api/transactions/recent` returns notes/authors to workers because the dashboard shows them.
 - Login throttling is in-memory (per process).
 - Role/permission model is still admin vs worker; `permissions` only gates `inventory:transact`.

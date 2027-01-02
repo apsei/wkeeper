@@ -1337,11 +1337,11 @@
           const productsArr = Object.keys(g.productMap || {}).map(name => `${name}(${g.productMap[name]})`);
           const productDisplay = productsArr.join(', ');
           tr.innerHTML = `
-            <td>${formatDate(g.date)}</td>
-            <td>${productDisplay}</td>
-            <td>${g.totalDelta}</td>
-            <td class="type ${g.type}">${g.type}</td>
-            <td>${g.who}</td>
+            <td>${escapeHtml(formatDate(g.date))}</td>
+            <td>${escapeHtml(productDisplay)}</td>
+            <td>${escapeHtml(g.totalDelta)}</td>
+            <td class="type ${escapeHtml(g.type)}">${escapeHtml(g.type)}</td>
+            <td>${escapeHtml(g.who)}</td>
             <td>${g.authorUsername ? `@${escapeHtml(g.authorUsername)}` : '—'}</td>
           `;
           tbody.appendChild(tr);
@@ -1418,8 +1418,11 @@
 
     function escapeHtml(text) {
       if (text === null || text === undefined) return '';
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
   

@@ -1,9 +1,12 @@
 /* Page logic for transactions.html — loaded at the end of <body> (extracted from the page's inline script). */
     function escapeHtml(text) {
       if (text === null || text === undefined) return '';
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     const formatDate = date => {
@@ -154,17 +157,20 @@
 
       items.forEach(r => {
         const tr = document.createElement('tr')
+        const supplierName = r.supplier ? r.supplier.name : (r.supplierName || '')
+        const destinationName = r.destination ? r.destination.name : (r.destinationName || '')
+        const workerName = r.worker ? r.worker.fullName : (r.workerName || '')
         tr.innerHTML = `
-          <td>${r.id}</td>
-          <td>${formatDate(r.date)}</td>
-          <td>${r.productName || ''}</td>
-          <td>${Math.abs(r.delta)}</td>
-          <td class="type ${r.type}">${r.type}</td>
-          <td>${r.supplier ? r.supplier.name : (r.supplierName || '')}</td>
-          <td>${r.destination ? r.destination.name : (r.destinationName || '')}</td>
-          <td>${r.worker ? r.worker.fullName : (r.workerName || '')}</td>
+          <td>${escapeHtml(r.id)}</td>
+          <td>${escapeHtml(formatDate(r.date))}</td>
+          <td>${escapeHtml(r.productName || '')}</td>
+          <td>${escapeHtml(Math.abs(r.delta))}</td>
+          <td class="type ${escapeHtml(r.type)}">${escapeHtml(r.type)}</td>
+          <td>${escapeHtml(supplierName)}</td>
+          <td>${escapeHtml(destinationName)}</td>
+          <td>${escapeHtml(workerName)}</td>
           <td>${r.authorUsername ? `@${escapeHtml(r.authorUsername)}` : '—'}</td>
-          <td contenteditable data-id="${r.id}" class="note-cell"${r.editCount ? ` data-edited="${r.editCount}" title="Изменено ${r.editCount} раз(а)"` : ''}>${r.note || ''}</td>`
+          <td contenteditable data-id="${escapeHtml(r.id)}" class="note-cell"${r.editCount ? ` data-edited="${escapeHtml(r.editCount)}" title="Изменено ${escapeHtml(r.editCount)} раз(а)"` : ''}>${escapeHtml(r.note || '')}</td>`
         tbody.appendChild(tr)
       })
     }
